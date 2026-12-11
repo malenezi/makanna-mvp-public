@@ -38,7 +38,7 @@ jobs:
       - run: pnpm --filter @makanna/ui exec playwright install --with-deps chromium
       - run: pnpm --filter @makanna/ui test:visual
         env: { CI: 'true' }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with: { name: visual-diffs, path: packages/ui/test-results }
   web-e2e:
@@ -55,7 +55,7 @@ jobs:
       - run: pnpm --filter @makanna/web exec playwright install --with-deps chromium
       - run: pnpm --filter @makanna/web test:e2e
         env: { CI: 'true', NEXT_TELEMETRY_DISABLED: '1' }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with: { name: web-e2e-results, path: apps/web/test-results }
   python:
