@@ -1,0 +1,60 @@
+{
+  "name": "@makanna/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./tokens.css": "./src/tokens.css",
+    "./tokens.figma.json": "./src/tokens.figma.json",
+    "./components.css": "./src/components.css"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.check.json",
+    "lint": "eslint src",
+    "test": "vitest run",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build -o storybook-static --quiet",
+    "test:visual": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+    "@makanna/config": "workspace:*",
+    "@playwright/test": "^1.65.2",
+    "@storybook/addon-a11y": "^8.6.19",
+    "@storybook/addon-essentials": "^8.6.14",
+    "@storybook/react": "^8.6.19",
+    "@storybook/react-vite": "^8.6.19",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "axe-core": "^4.14.1",
+    "http-server": "^14.1.1",
+    "jsdom": "^31.1.0",
+    "storybook": "^8.6.19",
+    "typescript": "^5.7.2",
+    "vite": "^6.4.6",
+    "vitest": "^2.1.8",
+    "vitest-axe": "^0.1.0"
+  },
+  "dependencies": {
+    "@makanna/i18n": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

@@ -1,0 +1,55 @@
+# Preliminary model benchmark (T-05-12, option a approved 10 Dec 2026).
+# Small open models on GitHub-hosted CPU runners, synthetic data only. No cloud account.
+# Results: job annotations (one per model), the job log, and the bench-results artifact.
+name: Model benchmark
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - apps/ai-service/makanna_ai/evaluation/benchmark/**
+      - apps/ai-service/benchmark/**
+      - .github/workflows/benchmark.yml
+permissions:
+  contents: read
+concurrency:
+  group: bench-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  bench:
+    name: Benchmark ${{ matrix.role }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        role: [embeddings, generators]
+    defaults: { run: { working-directory: apps/ai-service } }
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+      - name: Install (Python 3.12, CPU torch)
+        shell: bash
+        run: |
+          set -o pipefail
+          {
+            uv sync --frozen --python 3.12 &&
+            uv pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.7.1" &&
+            uv pip install -r benchmark/requirements-bench.txt
+          } 2>&1 | tee install.log || {
+            echo "::error title=install failed::$(tail -c 1500 install.log | tr '\n' ' ')"; exit 1; }
+      - name: Run
+        shell: bash
+        run: |
+          set -o pipefail
+          uv run --no-sync python -m makanna_ai.evaluation.benchmark.run \
+            --config benchmark/models.json --only ${{ matrix.role }} --out bench-results --annotate \
+            2>&1 | tee run.log || {
+            echo "::error title=run failed::$(tail -c 1500 run.log | tr '\n' ' ')"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-results-${{ matrix.role }}
+          path: apps/ai-service/bench-results

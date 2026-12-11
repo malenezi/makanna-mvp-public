@@ -1,0 +1,23 @@
+name: CD (skeleton)
+# Builds images only. Deployment jobs are added in MS-2 after the cloud choice (doc 23) is approved.
+# No cloud credentials exist in this repository; they will live in GitHub Environments with required reviewers.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [web, core-api, ai-service]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/docker/${{ matrix.app }}.Dockerfile
+          push: false
+          tags: makanna/${{ matrix.app }}:${{ github.sha }}

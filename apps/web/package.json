@@ -1,0 +1,32 @@
+{
+  "name": "@makanna/web",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run --passWithNoTests --dir src",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@makanna/i18n": "workspace:*",
+    "@makanna/ui": "workspace:*",
+    "next": "^15.1.0",
+    "next-intl": "^4.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@makanna/config": "workspace:*",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

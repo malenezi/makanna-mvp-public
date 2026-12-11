@@ -1,0 +1,7 @@
+packages:
+  - 'apps/web'
+  - 'apps/core-api'
+  - 'packages/*'
+onlyBuiltDependencies:
+  - esbuild
+  - '@swc/core'

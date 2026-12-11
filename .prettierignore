@@ -1,0 +1,16 @@
+docs/
+pnpm-lock.yaml
+**/dist
+**/.next
+**/coverage
+apps/ai-service
+packages/contracts/src/generated
+docs/
+README.md
+CLAUDE.md
+SECURITY.md
+pnpm-lock.yaml
+apps/ai-service/uv.lock
+packages/contracts/generated
+**/storybook-static
+**/test-results

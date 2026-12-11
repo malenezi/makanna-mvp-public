@@ -1,0 +1,39 @@
+{
+  "embeddings": [
+    { "type": "lexical" },
+    {
+      "type": "sentence-transformers",
+      "id": "intfloat/multilingual-e5-small",
+      "licence": "MIT",
+      "query_prefix": "query: ",
+      "doc_prefix": "passage: "
+    },
+    {
+      "type": "sentence-transformers",
+      "id": "intfloat/multilingual-e5-base",
+      "licence": "MIT",
+      "query_prefix": "query: ",
+      "doc_prefix": "passage: "
+    },
+    { "type": "sentence-transformers", "id": "BAAI/bge-m3", "licence": "MIT" },
+    {
+      "type": "sentence-transformers",
+      "id": "Qwen/Qwen3-Embedding-0.6B",
+      "licence": "Apache-2.0",
+      "query_prefix": "Instruct: Given a CV sentence or job requirement, retrieve the matching skill or profile\nQuery: "
+    }
+  ],
+  "generators": [
+    {
+      "type": "transformers-chat",
+      "id": "Qwen/Qwen2.5-1.5B-Instruct",
+      "licence": "Apache-2.0"
+    },
+    {
+      "type": "transformers-chat",
+      "id": "Qwen/Qwen3-1.7B",
+      "licence": "Apache-2.0",
+      "template_kwargs": { "enable_thinking": false }
+    }
+  ]
+}

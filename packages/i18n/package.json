@@ -1,0 +1,27 @@
+{
+  "name": "@makanna/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./messages/ar.json": "./messages/ar.json",
+    "./messages/en.json": "./messages/en.json"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@makanna/config": "workspace:*",
+    "vitest": "^2.1.8",
+    "typescript": "^5.7.2"
+  }
+}

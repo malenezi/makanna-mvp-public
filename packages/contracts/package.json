@@ -1,0 +1,13 @@
+{
+  "name": "@makanna/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "lint": "redocly lint openapi/core.yaml openapi/ai.yaml --config redocly.yaml",
+    "build": "openapi-typescript openapi/core.yaml -o generated/core.d.ts && openapi-typescript openapi/ai.yaml -o generated/ai.d.ts"
+  },
+  "devDependencies": {
+    "@redocly/cli": "^1.26.0",
+    "openapi-typescript": "^7.4.4"
+  }
+}

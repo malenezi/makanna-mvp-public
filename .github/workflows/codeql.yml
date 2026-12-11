@@ -1,0 +1,44 @@
+name: CodeQL
+# Code scanning upload is not available for this private personal repository, so results are
+# kept as a SARIF artifact and the job fails on any error-level finding.
+on:
+  pull_request:
+  push:
+    branches: ['**'] # every branch is checked, even before a PR exists
+  schedule:
+    - cron: '0 3 * * 1'
+permissions:
+  contents: read
+  actions: read # CodeQL reads its own workflow run
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, python]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          queries: security-and-quality
+      - uses: github/codeql-action/analyze@v3
+        with:
+          upload: never
+          output: sarif
+      - uses: actions/upload-artifact@v4
+        with:
+          name: codeql-${{ matrix.language }}
+          path: sarif
+      - name: Fail on error-level findings
+        run: |
+          python3 - <<'PY'
+          import json, glob, sys
+          errors = [r for f in glob.glob('sarif/*.sarif') for run in json.load(open(f))['runs']
+                    for r in run.get('results', []) if r.get('level') == 'error']
+          for r in errors:
+              loc = r['locations'][0]['physicalLocation']
+              print(f"{r['ruleId']}: {loc['artifactLocation']['uri']}:{loc.get('region', {}).get('startLine')}")
+          sys.exit(1 if errors else 0)
+          PY

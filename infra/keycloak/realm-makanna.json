@@ -1,0 +1,35 @@
+{
+  "realm": "makanna",
+  "enabled": true,
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "bruteForceProtected": true,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["ar", "en"],
+  "defaultLocale": "ar",
+  "roles": {
+    "realm": [
+      { "name": "seeker" },
+      {
+        "name": "employer_delegate",
+        "description": "Authorized delegate (doc 19 §10, provisional)"
+      },
+      { "name": "employer_hr", "description": "HR officer (doc 19 §10, provisional)" },
+      {
+        "name": "reviewer",
+        "description": "Assignable review permission; platform or establishment specialist"
+      },
+      { "name": "platform_admin" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "makanna-web",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "redirectUris": ["http://localhost:3000/*"],
+      "webOrigins": ["http://localhost:3000"],
+      "attributes": { "pkce.code.challenge.method": "S256" }
+    }
+  ]
+}

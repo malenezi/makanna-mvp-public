@@ -1,0 +1,7 @@
+# Benchmark-only dependencies (T-05-12). Not installed by the service or its CI job.
+# CPU wheels for torch come from the PyTorch index (see .github/workflows/benchmark.yml).
+# torch==2.7.1 (CPU build) is installed first from the PyTorch index by the workflow
+transformers==4.53.2
+sentence-transformers==5.0.0
+huggingface_hub==0.33.4
+accelerate==1.8.1

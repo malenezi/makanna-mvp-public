@@ -1,0 +1,116 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: ['**'] # every branch is checked, even before a PR exists
+permissions:
+  contents: read
+  pull-requests: read # gitleaks lists PR commits
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  node:
+    name: Node (lint, typecheck, test, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint:root
+      - run: pnpm deps:check
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+  ui:
+    name: Storybook, axe and visual regression (ar/en)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @makanna/i18n build
+      - run: pnpm --filter @makanna/ui build-storybook
+      - run: pnpm --filter @makanna/ui exec playwright install --with-deps chromium
+      - run: pnpm --filter @makanna/ui test:visual
+        env: { CI: 'true' }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: visual-diffs, path: packages/ui/test-results }
+  web-e2e:
+    name: Web prototype journeys, axe (ar/en)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run build --filter=@makanna/web
+        env: { NEXT_TELEMETRY_DISABLED: '1', TURBO_TELEMETRY_DISABLED: '1' }
+      - run: pnpm --filter @makanna/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @makanna/web test:e2e
+        env: { CI: 'true', NEXT_TELEMETRY_DISABLED: '1' }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: web-e2e-results, path: apps/web/test-results }
+  python:
+    name: Python AI service
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/ai-service } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest -q
+  integration:
+    name: Integration (Postgres 16 + pgvector)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env: { POSTGRES_DB: makanna, POSTGRES_USER: ci, POSTGRES_PASSWORD: ci-only-not-secret }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ci" --health-interval 5s --health-retries 20
+    env:
+      DATABASE_URL: postgres://ci:ci-only-not-secret@localhost:5432/makanna
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @makanna/core-api build
+      - run: pnpm --filter @makanna/core-api db:migrate
+      - name: Audit table is append-only for the app role
+        run: |
+          psql "$DATABASE_URL" -tA -c "SELECT has_table_privilege('app_audit_writer','audit.events','UPDATE') OR has_table_privilege('app_rw','audit.events','UPDATE') OR has_table_privilege('app_rw','audit.events','INSERT')" | grep -qx f
+          psql "$DATABASE_URL" -tA -c "SELECT has_table_privilege('app_audit_writer','audit.events','INSERT')" | grep -qx t
+          psql "$DATABASE_URL" -tA -c "SELECT extname FROM pg_extension WHERE extname='vector'" | grep -qx vector
+  security:
+    name: Secrets, SBOM, licences
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v3
+        env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc }
+      - run: node scripts/check-secrets.mjs
+      - uses: anchore/sbom-action@v0
+        with: { format: cyclonedx-json, artifact-name: sbom.cdx.json }
+      - uses: actions/dependency-review-action@v4
+        if: github.event_name == 'pull_request'
+        continue-on-error: true # needs GitHub code security on private repos
+        with:
+          fail-on-severity: high
+          deny-licenses: AGPL-3.0, GPL-3.0

@@ -1,0 +1,100 @@
+{
+  "Direction A": {
+    "color": {
+      "navy": {
+        "$type": "color",
+        "$value": "#0B305E"
+      },
+      "blue900": {
+        "$type": "color",
+        "$value": "#043D78"
+      },
+      "azure500": {
+        "$type": "color",
+        "$value": "#0880C0"
+      },
+      "azure700": {
+        "$type": "color",
+        "$value": "#0A6FA8"
+      },
+      "teal400": {
+        "$type": "color",
+        "$value": "#14B1B9"
+      },
+      "teal700": {
+        "$type": "color",
+        "$value": "#0E7C83"
+      },
+      "canvas": {
+        "$type": "color",
+        "$value": "#F6F7F9"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#FFFFFF"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "#E1E6ED"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "#1B2B3F"
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "#475467"
+      },
+      "subtle": {
+        "$type": "color",
+        "$value": "#667085"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "#1E7A46"
+      },
+      "successBg": {
+        "$type": "color",
+        "$value": "#ECF7F0"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "#8A4B00"
+      },
+      "warningBg": {
+        "$type": "color",
+        "$value": "#FFF4E5"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#B42318"
+      },
+      "dangerBg": {
+        "$type": "color",
+        "$value": "#FEF0EF"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "#0A6FA8"
+      },
+      "infoBg": {
+        "$type": "color",
+        "$value": "#EAF4FB"
+      }
+    },
+    "radius": {
+      "sm": {
+        "$type": "dimension",
+        "$value": "6px"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "10px"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "16px"
+      }
+    }
+  }
+}

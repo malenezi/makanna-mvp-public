@@ -1,0 +1,72 @@
+{
+  "common": {
+    "appName": "MAKANNA",
+    "signIn": "Sign in",
+    "switchLanguage": "العربية",
+    "illustrativeData": "Illustrative data",
+    "privateNotice": "A private Saudi platform. Not a government entity."
+  },
+  "home": {
+    "title": "Here, a vacancy is a file, not an advert",
+    "lead": "Each vacancy is classified, matched on skills with reasons, approved by a specialist before it reaches you, decided on the record and confirmed by outcome. The decision stays yours.",
+    "forEstablishments": "For establishments",
+    "forSeekers": "For job seekers",
+    "inviteOnly": "Joining during the pilot is by invitation."
+  },
+  "errors": {
+    "loadFailed": "We couldn't load the page. Try again.",
+    "retry": "Try again"
+  },
+  "shell": {
+    "skip": "Skip to main content",
+    "nav": "Main navigation",
+    "menu": "Open navigation",
+    "close": "Close",
+    "account": "Account menu",
+    "demoAccount": "Demo account",
+    "settings": "Settings",
+    "howItWorks": "How matching works",
+    "signOut": "Sign out",
+    "crumbs": "Breadcrumb",
+    "illustrative": "Illustrative data",
+    "illustrativeBody": "This interface is under construction and shows sample data only.",
+    "pendingTitle": "This screen is built in a later milestone",
+    "pendingBody": "Its content follows the implementation plan.",
+    "roles": {
+      "seeker": "Job seeker",
+      "employer": "Establishment user",
+      "reviewer": "Reviewer"
+    },
+    "seeker": {
+      "home": "Home",
+      "profile": "My profile",
+      "nominations": "My nominations",
+      "privacy": "Privacy"
+    },
+    "employer": {
+      "dashboard": "Dashboard",
+      "vacancies": "Vacancies",
+      "establishment": "Establishment"
+    },
+    "reviewer": {
+      "queue": "Review queue",
+      "history": "Decision history"
+    }
+  },
+  "system": {
+    "reference": "Reference:",
+    "signIn": "Sign in",
+    "home": "Back to home",
+    "retry": "Try again",
+    "expiredTitle": "Your session has ended",
+    "expiredBody": "You were signed out after a period of inactivity. Sign in again to continue.",
+    "deniedTitle": "You do not have access to this page",
+    "deniedBody": "Ask your establishment administrator if you need this permission.",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "The link may be out of date. Return to your home page.",
+    "errorTitle": "We could not load this page",
+    "errorBody": "Something went wrong on our side. Try again in a moment.",
+    "maintenanceTitle": "Scheduled maintenance",
+    "maintenanceBody": "The platform will be back shortly. Your data is safe."
+  }
+}
