@@ -4,4 +4,4 @@
 transformers==4.53.2
 sentence-transformers==5.0.0
 huggingface_hub==0.33.4
-accelerate==1.8.1
+accelerate==1.16.0
