@@ -108,7 +108,7 @@ jobs:
       - run: node scripts/check-secrets.mjs
       - uses: anchore/sbom-action@v0
         with: { format: cyclonedx-json, artifact-name: sbom.cdx.json }
-      - uses: actions/dependency-review-action@v4
+      - uses: actions/dependency-review-action@v5
         if: github.event_name == 'pull_request'
         continue-on-error: true # needs GitHub code security on private repos
         with:
