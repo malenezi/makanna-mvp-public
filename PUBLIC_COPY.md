@@ -32,7 +32,7 @@ All data, fixtures and examples are synthetic. Phone numbers, national IDs and I
 
 ## Maintenance
 
-Routine dependency updates are made in the working repository and arrive here with the next snapshot, so version-bump pull requests opened on this copy are closed. Security alerts are never dismissed: they are assessed and fixed in the working repository and published here when this code is affected. Report vulnerabilities privately ([SECURITY.md](SECURITY.md)).
+Dependency versions are managed only in the working repository and arrive here with the next snapshot. The Dependabot version-update configuration (`.github/dependabot.yml`) is therefore left out of this copy. Security alerts are never dismissed: they are assessed and fixed in the working repository and published here when this code is affected. Report vulnerabilities privately ([SECURITY.md](SECURITY.md)).
 
 ## Positioning
 
@@ -40,7 +40,8 @@ MAKANNA is a private initiative. It is not a government entity and implies no go
 
 ## Snapshots
 
-| Date        | Commit      | Content                                                                 |
-| ----------- | ----------- | ----------------------------------------------------------------------- |
-| 11 Dec 2026 | `59b3859`   | Initial public copy                                                     |
-| 11 Dec 2026 | this commit | Landing-page README, documentation index, repository policy, link check |
+| Date        | Commit      | Content                                                                                      |
+| ----------- | ----------- | -------------------------------------------------------------------------------------------- |
+| 11 Dec 2026 | `59b3859`   | Initial public copy                                                                          |
+| 11 Dec 2026 | `40fdfa6`   | Landing-page README, documentation index, repository policy, link check                      |
+| 11 Dec 2026 | this commit | Private `main` after the navigation release; Dependabot version updates left out of the copy |

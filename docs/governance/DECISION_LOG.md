@@ -39,7 +39,7 @@ Rule: open decisions are never hard-coded. Code reads the provisional value from
 
 | ID | Decision | Status |
 |---|---|---|
-| D-01 | Repository | Closed 10 Dec 2026: `malenezi/makanna-mvp`, private, Prof. Mamdouh's personal account. Addendum 11 Dec 2026 (Prof. Mamdouh): public copy `malenezi/makanna-mvp-public`, a sanitized single-commit snapshot for sharing progress; the private repository stays authoritative (doc 14 §4; policy `docs/governance/REPOSITORY_POLICY.md`) |
+| D-01 | Repository | Closed 10 Dec 2026: `malenezi/makanna-mvp`, private, Prof. Mamdouh's personal account. Addendum 11 Dec 2026 (Prof. Mamdouh): public copy `malenezi/makanna-mvp-public`, a sanitized snapshot (one commit per synchronization) for sharing progress; the private repository stays authoritative (doc 14 §4; policy `docs/governance/REPOSITORY_POLICY.md`) |
 | D-02 | Cloud provider and provisioning | **Deferred 10 Dec 2026** until the implementing company is contracted. No provider is selected. No account, no provisioning. Quote template (doc 24) on hold. Requirements and responsibilities: doc 23 §12 |
 | D-11 | Branch protection on `main`/`develop` | **Pending**: needs GitHub Pro for a private personal repository; revisit later. Interim rule: no force-push, changes through reviewed pull requests with green CI. Prof. Mamdouh (10 Dec 2026): Claude may merge its own feature PRs into `develop` once all CI is green; `main` changes only through a `develop`→`main` PR that Prof. Mamdouh reviews and merges |
 

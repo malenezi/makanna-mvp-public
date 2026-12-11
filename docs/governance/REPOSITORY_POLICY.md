@@ -25,8 +25,13 @@ Commercial, contractual and legal material, the Client's name and the preferred 
 
 ## 4. Dependencies and security alerts
 
-- **Routine dependency updates** are handled only in the private repository. Version-bump pull requests that Dependabot opens on the public copy are closed with a note pointing here, and the update reaches the public copy with the next sync.
-- **Security alerts are never dismissed without assessment.** An alert raised on either repository is assessed in the private repository, fixed there, and published to the public copy in an early sync if the public code is affected.
+| Concern | Private repository | Public copy |
+|---|---|---|
+| Dependency version updates | **Managed here.** Dependabot version-update configuration (`.github/dependabot.yml`) is active; updates go through pull requests with green CI | **Off.** The configuration file is left out of the copy (approved by Prof. Mamdouh on 11 Dec 2026), so no version-bump pull requests are opened; updates arrive with the next sync |
+| Security alerts (Dependabot alerts, secret scanning, CodeQL in CI) | On | **On.** Alerts stay enabled in the repository settings and are never dismissed without assessment |
+
+- An alert raised on either repository is assessed in the private repository, fixed there, and published to the public copy in an early sync if the public code is affected.
+- Any version-bump pull request that still appears on the public copy is closed with a note pointing to this policy.
 - Vulnerabilities are reported privately ([SECURITY.md](../../SECURITY.md)), never in a public issue.
 
 ## 5. Data and attribution
