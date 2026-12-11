@@ -155,7 +155,7 @@ decision (OD-xx) blocks a choice; otherwise use the documented default.
 | T-07-07 | Privacy centre and data requests | P0 | T-04-12, T-07-01 | C7.1, C7.2, C7.3 | SK-12, SK-13 | Screens | Withdrawal effect explained; DSR tracked | Not Started |
 | T-07-08 | Establishment registration, pending activation, profile | P0 G2 | T-04-05, T-02-09 | C3.1, C1.7 | EM-01, EM-02, EM-13 | Screens | J-EM-1 E2E | Not Started |
 | T-07-09 | Vacancies list and editor with extraction trigger | P0 G2 | T-04-10, T-05-06 | C3.3, C3.4 | EM-04, EM-05 | Screens | Autosave; validation | Not Started |
-| T-07-10 | Classification card and skills confirmation | P0 G2 | T-07-09, T-04-11 | C3.5, C3.6, C3.7 | EM-06 | Screen | Tag note/source/date shown; confirmation required | Not Started |
+| T-07-10 | Classification card and skills confirmation | P0 G2 | T-07-09, T-04-11 | C3.5, C3.6, C3.7 | EM-06 | Screen | Tag note/source/date shown; confirmation required; resolves R1 finding F-03 (HR officer confirms, edits and sets importance) | Not Started |
 | T-07-11 | Vacancy detail (overview, approved shortlist, pipeline) + readiness | P0 G2 | T-07-10, T-06-07, T-06-11 | C4.2, C4.6, C4.8, BR-01 | EM-07 | Screen | Unapproved candidates never rendered | Not Started |
 | T-07-12 | Candidate, interview, offer, joining (employer) | P0 G2 | T-07-11, T-06-09, T-06-10 | C5.1–C5.5 | EM-08, EM-09, EM-10, EM-11 | Screens | J-EM-3 E2E; 404 for unapproved | Not Started |
 | T-07-13 | Establishment users | P0 | T-03-10 | C1.8 | EM-12 | Screen | Last admin protection | Not Started |

@@ -41,7 +41,9 @@ Never invent business rules. If sources conflict or are silent, check `docs/01_P
 | Terms (ar/en/code) | `docs/03_PRODUCT_GLOSSARY.md` |
 | Architecture, APIs, data model, diagrams | `docs/04_SYSTEM_ARCHITECTURE.md` |
 | Modules and boundaries | `docs/05_MODULE_CATALOG.md` |
-| Decisions | `docs/06_ARCHITECTURE_DECISIONS.md` (+ `docs/decision-log.md` once created) |
+| Documentation index (every document, with state) | `docs/README.md` |
+| Decisions | `docs/06_ARCHITECTURE_DECISIONS.md`, `docs/governance/DECISION_LOG.md`, `docs/governance/GATE1_DECISION_REGISTER.md` |
+| Repository roles, public copy, sync policy | `docs/governance/REPOSITORY_POLICY.md` |
 | Personas, journeys, IA | `docs/07`, `docs/08`, `docs/09` |
 | Design system, Arabic/RTL rules, microcopy | `docs/10_DESIGN_SYSTEM.md` |
 | Screens | `docs/11_SCREEN_CATALOG.md` |
@@ -56,7 +58,9 @@ Never invent business rules. If sources conflict or are silent, check `docs/01_P
 | Visual direction (Direction A approved) | `docs/20_VISUAL_DIRECTION.md` |
 | Implementation plan, milestones, decision calendar, environments | `docs/21_IMPLEMENTATION_PLAN.md` |
 | UX validation plan (simulated, automated) | `docs/22_USABILITY_TESTING_PLAN.md` |
-| Cloud recommendation (approval pending) | `docs/23_CLOUD_RECOMMENDATION.md` |
+| Cloud recommendation (selection deferred until contracting) | `docs/23_CLOUD_RECOMMENDATION.md` |
+| AI evaluation, benchmark plan and report | `docs/ai/` |
+| Evidence packs | `docs/evidence/MS-n/` |
 
 ## 5. Architecture overview
 
@@ -67,7 +71,7 @@ apps/web          Next.js (TS) — one app, four experiences: (seeker) (employer
 apps/core-api     NestJS modular monolith — modules M01–M14, REST /v1, OpenAPI-first
 apps/ai-service   Python FastAPI + workers — A01 ingestion · A02 masking · A03 extraction · A04 embeddings · A05 matcher · A06 explanations · A07 model gateway · A08 evaluation
 packages/contracts OpenAPI specs, generated clients, permission matrix, zod schemas, error codes
-packages/ui       Design system (Tailwind logical utilities + Radix), Storybook
+packages/ui       Design system (CSS custom properties and logical properties; Tailwind + Radix per ADR-019, amendment proposed for Gate 1), Storybook
 packages/i18n     ar (schema source) / en catalogues, plural & date helpers
 infra/            docker (local), keycloak (realm + SMS OTP SPI), tofu (IaC)
 data/synthetic    Synthetic generators — the only data allowed outside production
@@ -122,7 +126,7 @@ Blueprint (docs 01–14) and Phase 2 experience design (docs 15–20) are the wo
 ## 12. How to pick and execute the next task
 
 1. Open `docs/14_PROJECT_STATUS.md` → "Next recommended task".
-2. In `docs/13_IMPLEMENTATION_TASK_REGISTER.md`, confirm it is **Ready** (all dependencies Completed, no blocking OD). If not, choose the lowest-numbered Ready task on the critical path (`docs/12` §4).
+2. In `docs/13_IMPLEMENTATION_TASK_REGISTER.md`, confirm it is **Ready** (all dependencies Completed, no blocking OD). If not, choose the lowest-numbered Ready task on the critical path (`docs/21_IMPLEMENTATION_PLAN.md` §7).
 3. Read the referenced requirements (doc 02), module (doc 05), screens (doc 11) and ADRs.
 4. Set status **In Progress**; implement only that task; meet the DoD.
 5. Set status **In Review** with evidence; a human marks **Completed**. Update `docs/14_PROJECT_STATUS.md` in the same change.

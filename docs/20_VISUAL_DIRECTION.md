@@ -1,4 +1,4 @@
-# 20 · Visual Direction (for approval)
+# 20 · Visual Direction (Direction A approved)
 
 Status: v0.2, 10 Dec 2026. **Decision: Direction A (logo-native) approved by Prof. Mamdouh on 10 Dec 2026** as the primary direction, to be applied consistently across the application (doc 10 v0.2). Direction B is kept below for the record only. Open: logo variants L-1…L-7 and exact gradient stops (§7); the Client's formal brand sign-off (قر-27) if required separately. The supplied logo and the current design system (doc 10) are the starting point. The interactive prototype canvas ("MAKANNA experience prototype and visual direction", https://claude.ai/artifact/NKFKu3Wxtk9KvVCR51HJVD, private to the owner until shared) shows both directions, plus the landing page, vacancy file, review workspace and seeker mobile flow in Arabic and English.
 

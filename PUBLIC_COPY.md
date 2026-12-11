@@ -1,6 +1,6 @@
 # About this public copy
 
-This repository is the public copy of the MAKANNA (مكنا) working repository. It is a snapshot taken on 11 Dec 2026 and published as a single initial commit, with no earlier history. Development continues in the working repository, which stays the authoritative source. Where the documents mention `malenezi/makanna-mvp`, they mean that working repository.
+This repository is the public copy of the MAKANNA (مكنا) working repository. It holds sanitized snapshots only, one commit per synchronization, with no development history. Development continues in the private working repository, which stays the authoritative source. Where the documents mention `malenezi/makanna-mvp`, they mean that working repository. How and when the copy is updated: [repository policy](docs/governance/REPOSITORY_POLICY.md).
 
 The technical substance is kept in full: architecture, module boundaries, contracts, code, tests, CI, design system, evidence packs, the task register and project status.
 
@@ -30,6 +30,17 @@ These passages are edited in place:
 
 All data, fixtures and examples are synthetic. Phone numbers, national IDs and IBANs in tests are reserved or public sample values used to test the log scrubber. Never add real personal or employment data.
 
+## Maintenance
+
+Routine dependency updates are made in the working repository and arrive here with the next snapshot, so version-bump pull requests opened on this copy are closed. Security alerts are never dismissed: they are assessed and fixed in the working repository and published here when this code is affected. Report vulnerabilities privately ([SECURITY.md](SECURITY.md)).
+
 ## Positioning
 
 MAKANNA is a private initiative. It is not a government entity and implies no government endorsement, partnership or integration.
+
+## Snapshots
+
+| Date        | Commit      | Content                                                                 |
+| ----------- | ----------- | ----------------------------------------------------------------------- |
+| 11 Dec 2026 | `59b3859`   | Initial public copy                                                     |
+| 11 Dec 2026 | this commit | Landing-page README, documentation index, repository policy, link check |

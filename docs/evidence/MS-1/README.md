@@ -10,7 +10,7 @@ Status: prepared 10 Dec 2026 for Prof. Mamdouh's review. **MS-1 is not closed:**
 | Gate 1 signed and recorded: ADRs Accepted or Rejected, thresholds frozen, cost cap set, hosting option chosen | **Pending: Client and Prof. Mamdouh** | Options and implications in `docs/decisions/pack.md` §3; register in `docs/governance/DECISION_LOG.md` (Gate 1 categories A–D). Preliminary benchmark: `docs/ai/model-benchmark-report.md` (T-05-12, In Review) |
 | R1: every screen reviewed against the rubric | **Met** | `docs/ux/usability-report.md`; `docs/evidence/ux/R1/rubric.md` (68 captures, 33 screens × ar/en + mobile) |
 | R1: persona walkthroughs of the core journeys in Arabic and English | **Met** | `docs/evidence/ux/R1/persona-walkthroughs.md` (six journeys) |
-| R1: no open severity-1 finding | **Met** | 11 findings: 0 severity-1; F-01, F-02, F-05, F-11 fixed; the rest planned or backlog with owners |
+| R1: no open severity-1 finding | **Met** | 11 findings: 0 severity-1; F-01, F-02, F-05, F-11 fixed; the rest planned or backlog with owners. Open severity-2 finding F-03 (EM-06 skill lists read-only) is tracked to MS-4 in T-07-10 (doc 14 §4) |
 | Prototype passes automated RTL and AA checks | **Met** | e2e: 50 states, 0 axe WCAG 2.1 AA violations, `dir` checked on every state; RTL lint 0 physical properties; CI `web-e2e`, `ui` and Node jobs green |
 
 Real-user validation of the prototype (the objective says "validated with users") is replaced by simulated validation under deviation **CF-12**: deferred, not removed, formal acceptance at Gate 1.
@@ -65,18 +65,19 @@ Status on 10 Dec 2026 (evening):
 4. **Gate 1 items**: still pending. Decision register `docs/governance/GATE1_DECISION_REGISTER.md` (OD-05, OD-06, OD-07, OD-13, ADRs, CF-12/13/14, OD-27, OD-28). Nothing for OD-27 or OD-28 is implemented.
 5. **PR #8 (develop → main)**: reviewed and merged on 10 Dec 2026.
 
-## 5. Test results (10 Dec 2026)
+## 5. Test results (verified 11 Dec 2026, `develop` at `b250e06`)
 
 | Suite | Result |
 |---|---|
-| `packages/ui` vitest + vitest-axe | 64 pass |
-| Storybook Playwright visual + axe (ar/en) | 46 pass |
+| `packages/ui` vitest + vitest-axe | 69 pass |
+| Storybook Playwright visual + axe (ar/en) | 80 pass (stories plus hover, focus and active captures) |
 | `apps/web` vitest | 4 pass |
+| `apps/ai-service` pytest (ruff, mypy strict) | 16 pass |
 | `apps/web` Playwright e2e (prototype, ar + en + mobile) | 3 pass; 50 states; 0 axe violations |
 | Typecheck, lint, build (turbo, web/ui/i18n) | Pass |
 | `lint:root` (Prettier, RTL lint, synthetic-fixture scan) | Pass |
 | `deps:check` (module boundaries) | No violations |
-| CI on every merged MS-1 commit (Node, ui, web-e2e, Python, Integration, Security, CodeQL) | Green; see PRs #10–#13 and this branch's PR |
+| CI on every merged MS-1 commit (Node, ui, web-e2e, Python, Integration, Security, CodeQL) | Green; see PRs #10–#17 |
 
 ## 6. Rules respected
 

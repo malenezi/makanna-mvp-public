@@ -296,7 +296,7 @@ gantt
 
 **MS-0 · Foundation and development environment (weeks 1–3). Authorized 10 Dec 2026.** It needs no open product decision, delivers the base every other task uses, and applies the approved Direction A tokens from day one. Scope, acceptance and DoD are in §3. In parallel and without code, MS-1 documentation tasks start (T-00-02 … T-00-10), including the request for the legal opinion.
 
-D-01 is closed: the repository is `malenezi/makanna-mvp` (private), approved by Prof. Mamdouh on 10 Dec 2026. No secrets, credentials or sensitive information are committed.
+D-01 is closed: the repository is `malenezi/makanna-mvp` (private), approved by Prof. Mamdouh on 10 Dec 2026. A sanitized public copy, `malenezi/makanna-mvp-public`, was published on 11 Dec 2026 for sharing progress; the private repository stays authoritative (doc 14 §4). No secrets, credentials or sensitive information are committed.
 
 ## 11. Deferred contractual deliverables (scope deviations for Gate 1)
 

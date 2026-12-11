@@ -1,6 +1,6 @@
 # 14 · Project Status
 
-_Last updated: 10 Dec 2026 (MS-1 evidence) · Phase 3 approved as working execution baseline with adjustments; **MS-0 authorized** (Prof. Mamdouh, 10 Dec 2026). No external human participation is a dependency; synthetic data throughout. Repository `malenezi/makanna-mvp` created; MS-0 foundation pushed (evidence: `docs/evidence/MS-0/`). **MS-0 approved as working foundation and MS-1 authorized (10 Dec 2026).** Cloud selection deferred until the implementing company is contracted (no provider selected; nothing provisioned). No gate approved by the Client yet._
+_Last updated: 11 Dec 2026 (public copy published; F-03 recorded) · Phase 3 approved as working execution baseline with adjustments; **MS-0 authorized** (Prof. Mamdouh, 10 Dec 2026). No external human participation is a dependency; synthetic data throughout. Repository `malenezi/makanna-mvp` created; MS-0 foundation pushed (evidence: `docs/evidence/MS-0/`). **MS-0 approved as working foundation and MS-1 authorized (10 Dec 2026).** Cloud selection deferred until the implementing company is contracted (no provider selected; nothing provisioned). No gate approved by the Client yet._
 
 ## 1. Designed
 
@@ -31,19 +31,23 @@ _Last updated: 10 Dec 2026 (MS-1 evidence) · Phase 3 approved as working execut
 
 ## 2. Implemented
 
+MS-1 work so far (see `docs/evidence/MS-1/README.md`): design system `@makanna/ui` with Arabic and English components and Storybook visual and accessibility tests (T-02-04…T-02-08); app shell for the four roles with system states (T-02-09); clickable prototype of six journeys in Arabic and English (T-02-11); validation round R1 (T-02-12, `docs/ux/usability-report.md`); discovery deliverables T-00-02…T-00-10 (In Review); preliminary model benchmark on synthetic data (T-05-12, In Review, `docs/ai/model-benchmark-report.md`). Documentation index: `docs/README.md`.
+
 MS-0 foundation in `malenezi/makanna-mvp` (see `docs/evidence/MS-0/README.md`): pnpm/Turborepo monorepo; Next.js web shell (Arabic default, SSR `lang`/`dir`, Direction A tokens, self-hosted IBM Plex Sans Arabic); NestJS core-api (health, RFC 9457 errors, PII-scrubbed logging, foundation migration with append-only audit); FastAPI ai-service (health, problem details); OpenAPI 3.1 contracts; i18n package (six Arabic plural categories, Hijri/Gregorian dates); local Docker stack definition; guard scripts (RTL lint, synthetic fixture scan, secret scan, module generator); CI, CodeQL, CD skeleton, Dependabot; decision log and warranty-log shell. No cloud infrastructure.
 
 ## 3. Tested
 
-MS-0 automated checks pass locally (57 TypeScript tests, 5 Python tests, typecheck, lint, build, boundary, RTL, fixture and secret scans); results in the evidence pack. The database migration runs in CI against PostgreSQL 16 + pgvector. No usability rounds or AI evaluations yet. The prototype is a design hypothesis until validation round R1 (doc 22); simulated validation does not replace real-user evidence (CF-12).
+MS-0 automated checks pass locally (57 TypeScript tests, 5 Python tests, typecheck, lint, build, boundary, RTL, fixture and secret scans); results in the evidence pack. The database migration runs in CI against PostgreSQL 16 + pgvector. Current counts (11 Dec 2026): `packages/ui` 69 unit and accessibility tests, 80 Storybook visual and axe tests, ai-service 16 tests, web 4 unit tests and 3 end-to-end journeys; all CI jobs green (`docs/evidence/MS-1/README.md` §5). Validation round R1 is complete (simulated and automated, `docs/ux/usability-report.md`); a preliminary model benchmark ran on synthetic data. Simulated validation does not replace real-user evidence (CF-12).
 
 ## 4. Outstanding
 
 - **D-01 (closed 10 Dec 2026):** repository `malenezi/makanna-mvp` (private, Prof. Mamdouh's personal GitHub account, approved 10 Dec 2026; organizational transfer can be arranged later if required).
+- **D-01 addendum (11 Dec 2026):** public copy `malenezi/makanna-mvp-public` (https://github.com/malenezi/makanna-mvp-public), approved by Prof. Mamdouh. It is a sanitized snapshot in one initial commit (`59b3859`, on `main` and `develop`) for sharing project progress with partners. The private `makanna-mvp` stays the authoritative development repository; the public copy is not developed directly. Left out of the copy: Client strategy (doc 15), cloud costs and vendor comparison (doc 23), the quote request (doc 24), the legal decision pack, payment milestones, licensing-risk wording, the Client's name and the preferred cloud candidate (listed in its `PUBLIC_COPY.md`). Verified 11 Dec 2026: signed-out access to README and docs, 0 broken relative links, CI green on the copy including the secret scan and CodeQL (0 error-level findings). Publication, sync and dependency policy: `docs/governance/REPOSITORY_POLICY.md`.
 - **D-02 (deferred):** cloud selection and provisioning wait for the implementing company (doc 23 §12). Not a blocker.
 - **D-11 (pending):** branch protection needs GitHub Pro; interim rule is reviewed PRs with green CI and no force-push.
 - Full Gate 1 register in four categories: `docs/governance/DECISION_LOG.md`.
 - OD-15 employer roles: provisional baseline accepted by Prof. Mamdouh (10 Dec 2026); Client confirmation at Gate 1.
+- **F-03 (open, severity 2, R1):** the EM-06 classification card shows skill lists read-only, while the spec lets the HR officer confirm, edit and set importance. Resolution is tracked to MS-4 in T-07-10 (real screen); details in `docs/ux/usability-report.md`.
 - Formal decision at Gate 1 on the deferred contractual deliverables CF-12 (real-user usability testing), CF-13 (expert dataset grading), CF-14 (human UAT): accept, defer with date, or reinstate (doc 21 §11). Not removed.
 - Legal opinion requested (non-blocking; needed before production defaults, doc 19 §9).
 - Logo variants L-1…L-7 (D-10).
