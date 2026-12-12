@@ -9,5 +9,14 @@
   "devDependencies": {
     "@redocly/cli": "^1.26.0",
     "openapi-typescript": "^7.4.4"
-  }
+  },
+  "exports": {
+    "./permissions/matrix.json": "./permissions/matrix.json",
+    "./openapi/core.yaml": "./openapi/core.yaml"
+  },
+  "files": [
+    "permissions",
+    "openapi",
+    "generated"
+  ]
 }

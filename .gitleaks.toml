@@ -1,0 +1,11 @@
+# Gitleaks configuration: the default rules, plus one allowlisted value.
+# `synthetic-test-secret-0123456789abcdef` is a published test vector shared by the core-api and
+# AI service test suites to check request signatures and fingerprints (it is in the tests and docs
+# on purpose and is never used outside tests). Nothing else is allowlisted.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Published synthetic test vector (not a credential)"
+regexTarget = "match"
+regexes = ['''VECTOR_KEY = ['"]synthetic-test-secret-0123456789abcdef['"]''']

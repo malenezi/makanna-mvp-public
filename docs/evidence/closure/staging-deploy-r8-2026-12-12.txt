@@ -1,0 +1,135 @@
+2026-12-12T15:59:17Z VERIFIED r8 (cosign-key): keycloak core-api ai-service web
+time="2026-12-12T15:59:17Z" level=warning msg="volume \"makanna-staging_clamdb\" already exists but was not created by Docker Compose. Use `external: true` to use an existing volume"
+ Network makanna-staging_default Creating 
+ Volume makanna-staging_pgdata Creating 
+ Volume makanna-staging_pgdata Created 
+ Network makanna-staging_default Created 
+ Container makanna-staging-valkey-1 Creating 
+ Container makanna-staging-postgres-1 Creating 
+ Container makanna-staging-clamav-1 Creating 
+ Container makanna-staging-clamav-1 Created 
+ Container makanna-staging-valkey-1 Created 
+ Container makanna-staging-postgres-1 Created 
+ Container makanna-staging-valkey-1 Starting 
+ Container makanna-staging-clamav-1 Starting 
+ Container makanna-staging-postgres-1 Starting 
+ Container makanna-staging-valkey-1 Started 
+ Container makanna-staging-clamav-1 Started 
+ Container makanna-staging-postgres-1 Started 
+ Container makanna-staging-valkey-1 Waiting 
+ Container makanna-staging-postgres-1 Waiting 
+ Container makanna-staging-clamav-1 Waiting 
+ Container makanna-staging-valkey-1 Healthy 
+ Container makanna-staging-postgres-1 Healthy 
+ Container makanna-staging-clamav-1 Healthy 
+ Container makanna-staging-postgres-1 Running 
+ Container makanna-staging-keycloak-1 Creating 
+ Container makanna-staging-keycloak-1 Created 
+ Container makanna-staging-postgres-1 Waiting 
+ Container makanna-staging-postgres-1 Healthy 
+ Container makanna-staging-keycloak-1 Starting 
+ Container makanna-staging-keycloak-1 Started 
+ Container makanna-staging-postgres-1 Waiting 
+ Container makanna-staging-keycloak-1 Waiting 
+ Container makanna-staging-postgres-1 Healthy 
+ Container makanna-staging-keycloak-1 Healthy 
+ Container makanna-staging-postgres-1 Running 
+ Container makanna-staging-postgres-1 Waiting 
+ Container makanna-staging-postgres-1 Healthy 
+ Container makanna-staging-migrate-run-c63730ca3c90 Creating 
+ Container makanna-staging-migrate-run-c63730ca3c90 Created 
+applied 0000_foundation.sql
+applied 0001_audit_chain.sql
+applied 0002_tenancy.sql
+applied 0003_invitations.sql
+applied 0004_outbox_idempotency.sql
+applied 0005_invitation_contact_check.sql
+applied 0006_reference_data.sql
+applied 0007_establishment_registration.sql
+applied 0008_vacancies.sql
+applied 0009_consents.sql
+applied 0010_candidates.sql
+applied 0011_cv_documents.sql
+applied 0012_cv_consent_gate.sql
+applied 0013_ai_jobs.sql
+applied 0014_cv_erasure.sql
+applied 0015_cv_processing.sql
+applied 0016_vacancy_extraction.sql
+applied 0017_embeddings.sql
+applied 0018_skill_embeddings.sql
+applied 0019_match_runs.sql
+applied 0020_match_reasons.sql
+applied 0021_cv_processing_sla.sql
+{"msg":"taxonomy version imported","versionId":1,"code":"dev-sample-v0","published":true,"counts":{"jobFamilies":5,"occupations":10,"skills":30,"economicActivities":8,"localizationDecisions":3}}
+time="2026-12-12T16:00:01Z" level=warning msg="volume \"makanna-staging_clamdb\" already exists but was not created by Docker Compose. Use `external: true` to use an existing volume"
+ Container makanna-staging-clamav-1 Running 
+ Container makanna-staging-keycloak-1 Running 
+ Container makanna-staging-postgres-1 Running 
+ Container makanna-staging-valkey-1 Running 
+ Volume makanna-staging_aidata Creating 
+ Container makanna-staging-migrate-1 Creating 
+ Volume makanna-staging_coredata Creating 
+ Volume makanna-staging_aidata Created 
+ Container makanna-staging-ai-service-1 Creating 
+ Volume makanna-staging_coredata Created 
+ Container makanna-staging-migrate-1 Created 
+ Container makanna-staging-ai-service-1 Created 
+ Container makanna-staging-worker-1 Creating 
+ Container makanna-staging-core-api-1 Creating 
+ Container makanna-staging-core-api-1 Created 
+ Container makanna-staging-worker-1 Created 
+ Container makanna-staging-web-1 Creating 
+ Container makanna-staging-web-1 Created 
+ Container makanna-staging-clamav-1 Waiting 
+ Container makanna-staging-valkey-1 Waiting 
+ Container makanna-staging-postgres-1 Waiting 
+ Container makanna-staging-valkey-1 Healthy 
+ Container makanna-staging-postgres-1 Healthy 
+ Container makanna-staging-migrate-1 Starting 
+ Container makanna-staging-keycloak-1 Waiting 
+ Container makanna-staging-clamav-1 Healthy 
+ Container makanna-staging-ai-service-1 Starting 
+ Container makanna-staging-keycloak-1 Healthy 
+ Container makanna-staging-migrate-1 Started 
+ Container makanna-staging-migrate-1 Waiting 
+ Container makanna-staging-ai-service-1 Started 
+ Container makanna-staging-migrate-1 Exited 
+ Container makanna-staging-worker-1 Starting 
+ Container makanna-staging-core-api-1 Starting 
+ Container makanna-staging-worker-1 Started 
+ Container makanna-staging-core-api-1 Started 
+ Container makanna-staging-core-api-1 Waiting 
+ Container makanna-staging-core-api-1 Healthy 
+ Container makanna-staging-web-1 Starting 
+ Container makanna-staging-web-1 Started 
+ Container makanna-staging-keycloak-1 Waiting 
+ Container makanna-staging-web-1 Waiting 
+ Container makanna-staging-valkey-1 Waiting 
+ Container makanna-staging-core-api-1 Waiting 
+ Container makanna-staging-ai-service-1 Waiting 
+ Container makanna-staging-clamav-1 Waiting 
+ Container makanna-staging-worker-1 Waiting 
+ Container makanna-staging-postgres-1 Waiting 
+ Container makanna-staging-migrate-1 Waiting 
+ Container makanna-staging-migrate-1 Exited 
+ Container makanna-staging-keycloak-1 Healthy 
+ Container makanna-staging-worker-1 Healthy 
+ Container makanna-staging-core-api-1 Healthy 
+ Container makanna-staging-postgres-1 Healthy 
+ Container makanna-staging-valkey-1 Healthy 
+ Container makanna-staging-clamav-1 Healthy 
+ Container makanna-staging-ai-service-1 Healthy 
+ Container makanna-staging-web-1 Healthy 
+2026-12-12T16:00:24Z DEPLOYED r8
+ok   keycloak realm
+ok   core live
+ok   core ready
+ok   core refuses anonymous
+ok   ai ready (scanner, models)
+ok   ai scanner trust
+ok   web ar rtl first byte
+ok   web en ltr first byte
+ok   web security headers
+ok   audit chain intact
+ok   running images are r8
+2026-12-12T16:00:24Z LIVE r8 (previous: none)

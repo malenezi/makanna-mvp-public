@@ -1,0 +1,142 @@
+# Portable staging (T-11-06, T-11-07; doc 21 §MS-2, D-02). The same signed images as every other
+# environment, on one host (a developer-controlled machine or a CI runner), synthetic data only.
+# Deploy and roll back only with infra/staging/deploy.sh and rollback.sh; they verify image signatures,
+# generate per-host secrets outside the repository and record the release history.
+# Ports are bound to 127.0.0.1: nothing is exposed beyond the host.
+name: makanna-staging
+services:
+  postgres:
+    image: pgvector/pgvector:pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+    environment:
+      POSTGRES_DB: makanna
+      POSTGRES_USER: makanna_owner
+      POSTGRES_PASSWORD: ${POSTGRES_OWNER_PASSWORD:?}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U makanna_owner -d makanna']
+      interval: 3s
+      retries: 40
+  valkey:
+    image: valkey/valkey:8-alpine@sha256:bed06242130285d540e3ab29a3a4128b72a05aeef0753d89320d5c1bd9a3998f
+    healthcheck: { test: ['CMD', 'valkey-cli', 'ping'], interval: 3s, retries: 40 }
+  clamav:
+    # Official signatures from database.clamav.net (freshclam at start). The AI service is not ready until
+    # clamd answers with production-trust signatures.
+    # Official image pinned by digest (tag 1.5 / stable on 11 Dec 2026), the same as infra/clamav/staging.
+    image: clamav/clamav@sha256:cc5dfc094ba3afcec914ce00a860e9263d24ac6625131fc69c943cdd2bae5f56
+    environment:
+      # Set to true only on a host that cannot reach the mirror and has seeded the volume with official
+      # signatures; the AI service still refuses signatures older than its maximum age.
+      CLAMAV_NO_FRESHCLAMD: ${CLAMAV_NO_FRESHCLAMD:-false}
+    volumes: [clamdb:/var/lib/clamav]
+    healthcheck: { test: ['CMD', 'clamdcheck.sh'], interval: 10s, retries: 60, start_period: 60s }
+  keycloak:
+    image: makanna/keycloak:${MAKANNA_RELEASE}
+    command: ['start-dev', '--import-realm']
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?}
+      KC_HOSTNAME: http://localhost:${KEYCLOAK_PORT:-8080}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: 'true'
+      KC_HEALTH_ENABLED: 'true'
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
+      # Synthetic accounts only: codes go to the console, or to a local sink for automated journeys.
+      MAKANNA_OTP_SENDER: ${MAKANNA_OTP_SENDER:-console}
+      MAKANNA_OTP_HTTP_URL: ${MAKANNA_OTP_HTTP_URL:-}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    depends_on: { postgres: { condition: service_healthy } }
+    ports: ['127.0.0.1:${KEYCLOAK_PORT:-8080}:8080']
+    healthcheck:
+      # The Keycloak image has no curl: bash's /dev/tcp asks the management port's readiness check.
+      test:
+        [
+          'CMD',
+          'bash',
+          '-c',
+          'exec 3<>/dev/tcp/127.0.0.1/9000 && printf "GET /health/ready HTTP/1.0\r\n\r\n" >&3 && grep -q "200 OK" <&3',
+        ]
+      interval: 5s
+      retries: 60
+  migrate:
+    # One-shot: forward migrations (expand/contract, so the previous release still runs after a rollback),
+    # then the synthetic reference taxonomy. Runs as the schema owner; the services run as the app role.
+    image: makanna/core-api:${MAKANNA_RELEASE}
+    command:
+      - sh
+      - -c
+      - node dist/db/migrate.js && node dist/modules/reference-data/import-cli.js data/reference/dev-sample-v0/taxonomy.json --if-absent
+    environment:
+      NODE_ENV: staging
+      DATABASE_URL: postgres://makanna_owner:${POSTGRES_OWNER_PASSWORD}@postgres:5432/makanna
+    depends_on: { postgres: { condition: service_healthy } }
+    restart: 'no'
+  core-api: &core
+    image: makanna/core-api:${MAKANNA_RELEASE}
+    environment: &core-env
+      NODE_ENV: staging
+      PORT: '3001'
+      DATABASE_URL: postgres://makanna_app:${APP_DB_PASSWORD}@postgres:5432/makanna
+      VALKEY_URL: redis://valkey:6379
+      WEB_BASE_URL: http://localhost:${WEB_PORT:-3000}
+      OIDC_ISSUER: http://localhost:${KEYCLOAK_PORT:-8080}/realms/makanna
+      OIDC_JWKS_URL: http://keycloak:8080/realms/makanna/protocol/openid-connect/certs
+      KEYCLOAK_URL: http://keycloak:8080
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:-}
+      AI_SERVICE_URL: http://ai-service:8000
+      AI_SERVICE_SECRET: ${AI_SERVICE_SECRET:?}
+      FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:?}
+      STORAGE_UPLOAD_SECRET: ${STORAGE_UPLOAD_SECRET:?}
+      STORAGE_DRIVER: dev-fs
+      # The web server uploads the file on the seeker's behalf, so the upload URL uses the internal address.
+      STORAGE_PUBLIC_BASE_URL: http://core-api:3001
+      DEV_STORAGE_DIR: /var/lib/makanna/storage
+      AUDIT_ANCHOR_DIR: /var/lib/makanna/audit-anchors
+      DEV_OUTBOX_DIR: /var/lib/makanna/outbox
+      INVITATIONS_SYNTHETIC_ONLY: 'true'
+      TRUST_PROXY_HOPS: '0'
+    volumes: [coredata:/var/lib/makanna, '${MAKANNA_STAGING_OUTBOX}:/var/lib/makanna/outbox']
+    ports: ['127.0.0.1:${CORE_PORT:-3001}:3001']
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      keycloak: { condition: service_healthy }
+      valkey: { condition: service_healthy }
+  worker:
+    <<: *core
+    command: ['node', 'dist/worker.js']
+    ports: []
+    healthcheck: { disable: true }
+  ai-service:
+    image: makanna/ai-service:${MAKANNA_RELEASE}
+    environment:
+      MAKANNA_AI_ENVIRONMENT: staging
+      MAKANNA_AI_SERVICE_SECRET: ${AI_SERVICE_SECRET:?}
+      MAKANNA_AI_CORE_BASE_URL: http://core-api:3001
+      MAKANNA_AI_SCANNER: clamd
+      MAKANNA_AI_CLAMD_HOST: clamav
+      MAKANNA_AI_COST_LEDGER_PATH: /var/lib/makanna/cost-ledger.json
+      MAKANNA_AI_OCR_BACKEND: tesseract
+      MAKANNA_AI_NER_BACKEND: onnx
+      MAKANNA_AI_NER_MODEL_DIRS: /models/ner/camel-msa-ner,/models/ner/dslim-bert-base-ner
+      MAKANNA_AI_EMBEDDING_PROVIDER: local-onnx
+      MAKANNA_AI_EMBEDDING_MODEL_DIR: /models/bge-m3
+    volumes: [aidata:/var/lib/makanna, '${MAKANNA_MODELS_DIR:?}:/models:ro']
+    ports: ['127.0.0.1:${AI_PORT:-8000}:8000']
+    depends_on: { clamav: { condition: service_healthy } }
+  web:
+    image: makanna/web:${MAKANNA_RELEASE}
+    environment:
+      CORE_API_URL: http://core-api:3001
+      APP_BASE_URL: http://localhost:${WEB_PORT:-3000}
+      OIDC_ISSUER: http://localhost:${KEYCLOAK_PORT:-8080}/realms/makanna
+      OIDC_INTERNAL_ISSUER: http://keycloak:8080/realms/makanna
+      SESSION_SECRET: ${SESSION_SECRET:?}
+    ports: ['127.0.0.1:${WEB_PORT:-3000}:3000']
+    depends_on: { core-api: { condition: service_healthy } }
+volumes:
+  pgdata: {}
+  clamdb: {}
+  coredata: {}
+  aidata: {}

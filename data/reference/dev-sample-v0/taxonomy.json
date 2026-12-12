@@ -1,0 +1,348 @@
+{
+  "$comment": "Development sample reference data (T-04-03). NOT an official classification and NOT real localization decisions: OD-06 (taxonomy) is open and real data is imported when decided. Skills come from the synthetic benchmark set (T-05-12). Economic-activity labels follow the public ISIC section names.",
+  "version": {
+    "code": "dev-sample-v0",
+    "label": "Development sample v0",
+    "source": "MAKANNA synthetic development sample",
+    "sample": true
+  },
+  "jobFamilies": [
+    {
+      "code": "acc",
+      "nameAr": "المحاسبة والمالية",
+      "nameEn": "Accounting and finance"
+    },
+    {
+      "code": "hr",
+      "nameAr": "الموارد البشرية",
+      "nameEn": "Human resources"
+    },
+    {
+      "code": "it",
+      "nameAr": "الدعم التقني",
+      "nameEn": "IT support"
+    },
+    {
+      "code": "sales",
+      "nameAr": "المبيعات",
+      "nameEn": "Sales"
+    },
+    {
+      "code": "log",
+      "nameAr": "الخدمات اللوجستية",
+      "nameEn": "Logistics"
+    }
+  ],
+  "occupations": [
+    {
+      "code": "acc.accountant",
+      "familyCode": "acc",
+      "nameAr": "محاسب",
+      "nameEn": "Accountant"
+    },
+    {
+      "code": "acc.ap_clerk",
+      "familyCode": "acc",
+      "nameAr": "محاسب حسابات دائنة",
+      "nameEn": "Accounts payable clerk"
+    },
+    {
+      "code": "hr.specialist",
+      "familyCode": "hr",
+      "nameAr": "أخصائي موارد بشرية",
+      "nameEn": "HR specialist"
+    },
+    {
+      "code": "hr.payroll_officer",
+      "familyCode": "hr",
+      "nameAr": "مسؤول رواتب",
+      "nameEn": "Payroll officer"
+    },
+    {
+      "code": "it.support_tech",
+      "familyCode": "it",
+      "nameAr": "فني دعم تقني",
+      "nameEn": "IT support technician"
+    },
+    {
+      "code": "it.network_tech",
+      "familyCode": "it",
+      "nameAr": "فني شبكات",
+      "nameEn": "Network technician"
+    },
+    {
+      "code": "sales.rep",
+      "familyCode": "sales",
+      "nameAr": "مندوب مبيعات",
+      "nameEn": "Sales representative"
+    },
+    {
+      "code": "sales.retail_associate",
+      "familyCode": "sales",
+      "nameAr": "موظف مبيعات تجزئة",
+      "nameEn": "Retail sales associate"
+    },
+    {
+      "code": "log.coordinator",
+      "familyCode": "log",
+      "nameAr": "منسق لوجستي",
+      "nameEn": "Logistics coordinator"
+    },
+    {
+      "code": "log.warehouse_supervisor",
+      "familyCode": "log",
+      "nameAr": "مشرف مستودع",
+      "nameEn": "Warehouse supervisor"
+    }
+  ],
+  "skills": [
+    {
+      "code": "acc.gl",
+      "familyCode": "acc",
+      "nameAr": "المحاسبة العامة",
+      "nameEn": "General accounting"
+    },
+    {
+      "code": "acc.fs",
+      "familyCode": "acc",
+      "nameAr": "إعداد القوائم المالية",
+      "nameEn": "Financial statements preparation"
+    },
+    {
+      "code": "acc.vat",
+      "familyCode": "acc",
+      "nameAr": "الامتثال لضريبة القيمة المضافة",
+      "nameEn": "VAT compliance"
+    },
+    {
+      "code": "acc.ap",
+      "familyCode": "acc",
+      "nameAr": "الحسابات الدائنة",
+      "nameEn": "Accounts payable"
+    },
+    {
+      "code": "acc.recon",
+      "familyCode": "acc",
+      "nameAr": "التسويات البنكية",
+      "nameEn": "Bank reconciliation"
+    },
+    {
+      "code": "acc.erp",
+      "familyCode": "acc",
+      "nameAr": "أنظمة تخطيط موارد المؤسسة المحاسبية",
+      "nameEn": "Accounting ERP systems"
+    },
+    {
+      "code": "hr.recruit",
+      "familyCode": "hr",
+      "nameAr": "الاستقطاب والتوظيف",
+      "nameEn": "Recruitment"
+    },
+    {
+      "code": "hr.payroll",
+      "familyCode": "hr",
+      "nameAr": "مسيّرات الرواتب",
+      "nameEn": "Payroll"
+    },
+    {
+      "code": "hr.labor",
+      "familyCode": "hr",
+      "nameAr": "نظام العمل السعودي",
+      "nameEn": "Saudi labor law"
+    },
+    {
+      "code": "hr.onboard",
+      "familyCode": "hr",
+      "nameAr": "تهيئة الموظفين الجدد",
+      "nameEn": "Employee onboarding"
+    },
+    {
+      "code": "hr.perf",
+      "familyCode": "hr",
+      "nameAr": "إدارة الأداء",
+      "nameEn": "Performance management"
+    },
+    {
+      "code": "hr.hris",
+      "familyCode": "hr",
+      "nameAr": "أنظمة معلومات الموارد البشرية",
+      "nameEn": "HR information systems"
+    },
+    {
+      "code": "it.helpdesk",
+      "familyCode": "it",
+      "nameAr": "الدعم الفني لمكتب المساعدة",
+      "nameEn": "Help desk support"
+    },
+    {
+      "code": "it.network",
+      "familyCode": "it",
+      "nameAr": "إدارة الشبكات",
+      "nameEn": "Network administration"
+    },
+    {
+      "code": "it.windows",
+      "familyCode": "it",
+      "nameAr": "إدارة خوادم ويندوز",
+      "nameEn": "Windows Server administration"
+    },
+    {
+      "code": "it.security",
+      "familyCode": "it",
+      "nameAr": "أساسيات أمن المعلومات",
+      "nameEn": "Information security basics"
+    },
+    {
+      "code": "it.hardware",
+      "familyCode": "it",
+      "nameAr": "صيانة الأجهزة",
+      "nameEn": "Hardware troubleshooting"
+    },
+    {
+      "code": "it.backup",
+      "familyCode": "it",
+      "nameAr": "النسخ الاحتياطي والاستعادة",
+      "nameEn": "Backup and recovery"
+    },
+    {
+      "code": "sales.b2b",
+      "familyCode": "sales",
+      "nameAr": "مبيعات الشركات",
+      "nameEn": "B2B sales"
+    },
+    {
+      "code": "sales.crm",
+      "familyCode": "sales",
+      "nameAr": "إدارة علاقات العملاء",
+      "nameEn": "CRM management"
+    },
+    {
+      "code": "sales.negotiation",
+      "familyCode": "sales",
+      "nameAr": "التفاوض",
+      "nameEn": "Negotiation"
+    },
+    {
+      "code": "sales.retail",
+      "familyCode": "sales",
+      "nameAr": "مبيعات التجزئة",
+      "nameEn": "Retail sales"
+    },
+    {
+      "code": "sales.forecast",
+      "familyCode": "sales",
+      "nameAr": "التنبؤ بالمبيعات",
+      "nameEn": "Sales forecasting"
+    },
+    {
+      "code": "sales.demo",
+      "familyCode": "sales",
+      "nameAr": "عرض المنتجات",
+      "nameEn": "Product presentation"
+    },
+    {
+      "code": "log.warehouse",
+      "familyCode": "log",
+      "nameAr": "إدارة المستودعات",
+      "nameEn": "Warehouse management"
+    },
+    {
+      "code": "log.inventory",
+      "familyCode": "log",
+      "nameAr": "مراقبة المخزون",
+      "nameEn": "Inventory control"
+    },
+    {
+      "code": "log.procurement",
+      "familyCode": "log",
+      "nameAr": "المشتريات",
+      "nameEn": "Procurement"
+    },
+    {
+      "code": "log.fleet",
+      "familyCode": "log",
+      "nameAr": "إدارة الأسطول",
+      "nameEn": "Fleet management"
+    },
+    {
+      "code": "log.customs",
+      "familyCode": "log",
+      "nameAr": "التخليص الجمركي",
+      "nameEn": "Customs clearance"
+    },
+    {
+      "code": "log.supply",
+      "familyCode": "log",
+      "nameAr": "تخطيط سلاسل الإمداد",
+      "nameEn": "Supply chain planning"
+    }
+  ],
+  "economicActivities": [
+    {
+      "code": "G",
+      "nameAr": "تجارة الجملة والتجزئة",
+      "nameEn": "Wholesale and retail trade"
+    },
+    {
+      "code": "H",
+      "nameAr": "النقل والتخزين",
+      "nameEn": "Transportation and storage"
+    },
+    {
+      "code": "J",
+      "nameAr": "المعلومات والاتصالات",
+      "nameEn": "Information and communication"
+    },
+    {
+      "code": "K",
+      "nameAr": "الأنشطة المالية وأنشطة التأمين",
+      "nameEn": "Financial and insurance activities"
+    },
+    {
+      "code": "M",
+      "nameAr": "الأنشطة المهنية والعلمية والتقنية",
+      "nameEn": "Professional, scientific and technical activities"
+    },
+    {
+      "code": "N",
+      "nameAr": "أنشطة الخدمات الإدارية وخدمات الدعم",
+      "nameEn": "Administrative and support service activities"
+    },
+    {
+      "code": "C",
+      "nameAr": "الصناعات التحويلية",
+      "nameEn": "Manufacturing"
+    },
+    {
+      "code": "F",
+      "nameAr": "التشييد",
+      "nameEn": "Construction"
+    }
+  ],
+  "localizationDecisions": [
+    {
+      "occupationCode": "acc.accountant",
+      "ratioPercent": 30,
+      "establishmentThreshold": 5,
+      "effectiveDate": "2026-01-01",
+      "source": "Development sample (not an official decision)",
+      "sourceUpdated": "2026-12-01"
+    },
+    {
+      "occupationCode": "sales.retail_associate",
+      "ratioPercent": 70,
+      "establishmentThreshold": 3,
+      "effectiveDate": "2026-01-01",
+      "source": "Development sample (not an official decision)",
+      "sourceUpdated": "2026-12-01"
+    },
+    {
+      "occupationCode": "log.coordinator",
+      "ratioPercent": null,
+      "establishmentThreshold": null,
+      "effectiveDate": "2027-06-01",
+      "source": "Development sample (not an official decision)",
+      "sourceUpdated": "2026-12-01"
+    }
+  ]
+}

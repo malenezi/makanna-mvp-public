@@ -1,0 +1,36 @@
+# Minimum isolated staging for official ClamAV signatures (MS-3 blocker 3). Local, no cloud, no cost.
+# Runs on a machine with internet access (a developer machine, or a CI runner once billing is restored).
+# Synthetic files only. Nothing here is a production deployment.
+name: makanna-clamav-staging
+services:
+  clamav:
+    # Official image, pinned by digest (tag 1.5 on 11 Dec 2026). Its entrypoint runs freshclam against
+    # database.clamav.net, then clamd. GPL-2.0, a separate service: never linked into the product.
+    image: clamav/clamav@sha256:cc5dfc094ba3afcec914ce00a860e9263d24ac6625131fc69c943cdd2bae5f56
+    ports: ['127.0.0.1:3311:3310']
+    volumes: ['signatures:/var/lib/clamav']
+    healthcheck:
+      test: ['CMD', 'clamdcheck.sh']
+      interval: 30s
+      timeout: 10s
+      retries: 20
+  ai:
+    # The AI service from this repository with production trust rules: test signatures and the
+    # development stand-in are refused.
+    build: { context: ../../.., dockerfile: infra/docker/ai-service.Dockerfile }
+    environment:
+      MAKANNA_AI_ENVIRONMENT: staging
+      MAKANNA_AI_CLAMD_HOST: clamav
+      MAKANNA_AI_CLAMD_PORT: '3310'
+      MAKANNA_AI_CLAMD_MAX_SIGNATURE_AGE_HOURS: '${MAX_AGE_HOURS:-48}'
+    ports: ['127.0.0.1:8100:8000']
+    depends_on: { clamav: { condition: service_healthy } }
+  # freshclam with no network: shows that a failed update keeps the current signatures in use.
+  freshclam-offline:
+    image: clamav/clamav@sha256:cc5dfc094ba3afcec914ce00a860e9263d24ac6625131fc69c943cdd2bae5f56
+    network_mode: none
+    entrypoint: ['freshclam', '--stdout', '--no-warnings']
+    volumes: ['signatures:/var/lib/clamav']
+    profiles: [checks]
+volumes:
+  signatures: {}

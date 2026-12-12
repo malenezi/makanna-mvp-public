@@ -1,0 +1,136 @@
+{
+  "extractor": "vacancy-lexical-v1",
+  "lexicon": "lexicon-dev-sample-v0.2",
+  "cases": 60,
+  "spansInText": 1.0,
+  "spans": 272,
+  "groups": {
+    "all/all": {
+      "cases": 60,
+      "skills": {
+        "precision": 0.995,
+        "recall": 0.893,
+        "f1": 0.941
+      },
+      "importanceAccuracy": 1.0,
+      "unstatedLeftEmpty": 1.0,
+      "distractorsNotOffered": 1.0,
+      "occupationTop1": 0.95,
+      "occupationTop3": 0.967,
+      "jobFamilyAccuracy": 0.967
+    },
+    "all/ar": {
+      "cases": 30,
+      "skills": {
+        "precision": 0.99,
+        "recall": 0.872,
+        "f1": 0.927
+      },
+      "importanceAccuracy": 1.0,
+      "unstatedLeftEmpty": 1.0,
+      "distractorsNotOffered": 1.0,
+      "occupationTop1": 0.9,
+      "occupationTop3": 0.933,
+      "jobFamilyAccuracy": 0.933
+    },
+    "all/en": {
+      "cases": 30,
+      "skills": {
+        "precision": 1.0,
+        "recall": 0.915,
+        "f1": 0.955
+      },
+      "importanceAccuracy": 1.0,
+      "unstatedLeftEmpty": 1.0,
+      "distractorsNotOffered": 1.0,
+      "occupationTop1": 1.0,
+      "occupationTop3": 1.0,
+      "jobFamilyAccuracy": 1.0
+    },
+    "cues/ar": {
+      "cases": 10,
+      "skills": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "importanceAccuracy": 1.0,
+      "unstatedLeftEmpty": null,
+      "distractorsNotOffered": 1.0,
+      "occupationTop1": 1.0,
+      "occupationTop3": 1.0,
+      "jobFamilyAccuracy": 1.0
+    },
+    "cues/en": {
+      "cases": 10,
+      "skills": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "importanceAccuracy": 1.0,
+      "unstatedLeftEmpty": null,
+      "distractorsNotOffered": 1.0,
+      "occupationTop1": 1.0,
+      "occupationTop3": 1.0,
+      "jobFamilyAccuracy": 1.0
+    },
+    "duties/ar": {
+      "cases": 10,
+      "skills": {
+        "precision": 0.96,
+        "recall": 0.615,
+        "f1": 0.75
+      },
+      "importanceAccuracy": null,
+      "unstatedLeftEmpty": 1.0,
+      "distractorsNotOffered": 1.0,
+      "occupationTop1": 0.7,
+      "occupationTop3": 0.8,
+      "jobFamilyAccuracy": 0.8
+    },
+    "duties/en": {
+      "cases": 10,
+      "skills": {
+        "precision": 1.0,
+        "recall": 0.744,
+        "f1": 0.853
+      },
+      "importanceAccuracy": null,
+      "unstatedLeftEmpty": 1.0,
+      "distractorsNotOffered": 1.0,
+      "occupationTop1": 1.0,
+      "occupationTop3": 1.0,
+      "jobFamilyAccuracy": 1.0
+    },
+    "sections/ar": {
+      "cases": 10,
+      "skills": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "importanceAccuracy": 1.0,
+      "unstatedLeftEmpty": null,
+      "distractorsNotOffered": null,
+      "occupationTop1": 1.0,
+      "occupationTop3": 1.0,
+      "jobFamilyAccuracy": 1.0
+    },
+    "sections/en": {
+      "cases": 10,
+      "skills": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "importanceAccuracy": 1.0,
+      "unstatedLeftEmpty": null,
+      "distractorsNotOffered": null,
+      "occupationTop1": 1.0,
+      "occupationTop3": 1.0,
+      "jobFamilyAccuracy": 1.0
+    }
+  },
+  "limitation": "Synthetic, labelled by construction. Lexicon, occupation names and templates were written by the same team: not an independent estimate (CF-13 deferred)."
+}

@@ -1,0 +1,11 @@
+# Overlay for automated end-to-end journeys against portable staging (MAKANNA_STAGING_E2E=1).
+# Synthetic accounts only. One-time codes go to a sink on the host that the journeys start, and the
+# database listens on the host loopback so the journeys can read synthetic test state. Never use this
+# overlay on a host that holds anything other than synthetic data.
+services:
+  keycloak:
+    environment:
+      MAKANNA_OTP_SENDER: http
+      MAKANNA_OTP_HTTP_URL: http://host.docker.internal:${SINK_PORT:-8099}/codes
+  postgres:
+    ports: ['127.0.0.1:${POSTGRES_PORT:-5433}:5432']

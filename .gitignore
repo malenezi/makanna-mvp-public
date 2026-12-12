@@ -19,3 +19,6 @@ storybook-static/
 test-results/
 playwright-report/
 apps/ai-service/bench-results/
+
+# Local object storage (development driver)
+var/

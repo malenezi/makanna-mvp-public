@@ -108,7 +108,7 @@ Status: Draft v0.1. Module boundaries follow RFP Figure 2 (core platform boxes a
 | Roles | All read; admin write |
 | Inputs | Import files (A2 deliverable), admin edits |
 | Outputs | `taxonomy.version_published` (triggers re-embedding of skills) |
-| Dependencies | M12; A04 for skill vectors |
+| Dependencies | M12; A04 for skill vectors (stored by M06 in `core.skill_embeddings` beside the other vectors, so M06 never queries M05 tables; T-05-07) |
 | Data ownership | `ref.*` |
 | Interfaces | AD-05, AD-12; pickers in EM-05/06, SK-05 |
 | APIs | `/v1/reference/*`, `/v1/admin/reference/*` |

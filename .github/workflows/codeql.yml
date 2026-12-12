@@ -1,10 +1,16 @@
 name: CodeQL
 # Code scanning upload is not available for this private personal repository, so results are
 # kept as a SARIF artifact and the job fails on any error-level finding.
+# D-24 (12 Dec 2026): one run per commit to validate. Every pull request, to any base branch, gets the
+# full run on its merge result; every push to `main` and `develop` (merges and any direct change) gets
+# the full run on the resulting commit. Feature-branch pushes without a pull request no longer run
+# twice; start one by hand with "Run workflow" (workflow_dispatch) when needed. No job is skipped by
+# condition: each trigger runs the same jobs.
 on:
   pull_request:
   push:
-    branches: ['**'] # every branch is checked, even before a PR exists
+    branches: [main, develop]
+  workflow_dispatch:
   schedule:
     - cron: '0 3 * * 1'
 permissions:

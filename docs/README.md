@@ -79,6 +79,7 @@ This index lists every document with a one-line description and its state. New r
 | Document | Description | State |
 |---|---|---|
 | [Threat model](security/threat-model.md) | STRIDE per container and trust boundary | In Review |
+| [ASVS L2 mapping](security/ASVS_L2_MAPPING.md) | OWASP ASVS 4.0.3 Level 2 areas mapped to controls, tests and owning tasks | Draft v0.1 |
 | [Data-flow and residency map](security/data-flow-residency.md) | Where every store, process and transfer sits | In Review |
 | [Privacy pack](privacy/README.md) | Overview of the privacy deliverables below | In Review |
 | [Record of processing activities](privacy/ropa.md) | Purposes, legal-basis placeholders, retention | In Review |
@@ -104,6 +105,11 @@ This index lists every document with a one-line description and its state. New r
 | [MS-0 evidence pack](evidence/MS-0/README.md) | Foundation checks of 10 Dec 2026 (historical snapshot, with raw logs) |
 | [MS-1 evidence pack](evidence/MS-1/README.md) | MS-1 acceptance criteria, task status, test results, pending decisions |
 | [Component state coverage](evidence/MS-1/component-states.md) | State matrix of the basic components |
+| [MS-2 and MS-3 execution plan](evidence/MS-2/execution-plan.md) | Authorized plan, conditions, 13 acceptance criteria, three increments |
+| [MS-2 and MS-3 evidence pack](evidence/MS-2/README.md) | Traceability from requirement to code and tests, per increment |
+| [MS-3 evidence pack](evidence/MS-3/README.md) | Increment 3 design, AI tasks traceability, CV erasure policy (proposed) |
+| [Verification exception D-13](evidence/MS-3/ci-verification-exception-2026-12-11.md) | **Open**: PRs 33–44 merged to `develop` on local checks only; CI still required |
+| [Verification exception D-14](evidence/MS-3/ci-verification-exception-2026-12-11-b.md) | **Open**: PRs 45–46 merged to `develop` on local checks only; CI still required |
 | [R1 evidence](evidence/ux/R1/README.md) | Rubric, persona walkthroughs, automated checks and screen captures |
 | [Discovery review package](reviews/discovery-review-package.md) | Review guide for discovery deliverables T-00-02…T-00-10 |
 
@@ -115,6 +121,7 @@ This index lists every document with a one-line description and its state. New r
 | [Gate 1 decision register](governance/GATE1_DECISION_REGISTER.md) | Each Gate 1 decision with options, consequences and a recommendation |
 | [Decision-resolution pack](decisions/pack.md) | Options and implications for the Gate D decisions · *summary note only in the public copy* |
 | [Repository policy](governance/REPOSITORY_POLICY.md) | Which repository is authoritative, publication and synchronization, dependencies and security alerts |
+| [Synchronization log](governance/SYNC_LOG.md) | Which private commit each public snapshot represents, its scope and validation; what is held back and why |
 | [Warranty log](governance/WARRANTY_LOG.md) | Defect log for the warranty period (empty until go-live) |
 
 ## Conventions

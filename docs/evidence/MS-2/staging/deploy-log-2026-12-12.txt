@@ -1,0 +1,18 @@
+2026-12-12T15:16:00Z VERIFIED r2 (cosign-key): keycloak core-api ai-service web
+2026-12-12T15:17:13Z DEPLOYED r2
+2026-12-12T15:17:14Z LIVE r2 (previous: none)
+2026-12-12T15:17:20Z VERIFIED r3 (cosign-key): keycloak core-api ai-service web
+2026-12-12T15:18:19Z DEPLOYED r3
+2026-12-12T15:18:20Z LIVE r3 (previous: r2)
+2026-12-12T15:19:48Z ROLLBACK requested: r3 -> r2
+2026-12-12T15:19:54Z VERIFIED r2 (cosign-key): keycloak core-api ai-service web
+2026-12-12T15:20:47Z DEPLOYED r2
+2026-12-12T15:20:47Z LIVE r2 (previous: r3)
+2026-12-12T15:20:54Z VERIFIED r4 (cosign-key): keycloak core-api ai-service web
+2026-12-12T15:21:37Z START FAILED r4
+2026-12-12T15:21:37Z AUTO ROLLBACK to r2
+2026-12-12T15:21:43Z VERIFIED r2 (cosign-key): keycloak core-api ai-service web
+2026-12-12T15:22:36Z DEPLOYED r2
+2026-12-12T15:22:36Z LIVE r2 (previous: r3)
+2026-12-12T15:22:37Z REFUSED r5: missing archive or signature for keycloak.tar
+2026-12-12T15:22:52Z REFUSED r5: signature check failed for web.tar

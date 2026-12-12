@@ -1,0 +1,185 @@
+{
+  "registry": "makanna-model-registry-v1",
+  "about": "Components that can change a skill suggestion, a rank or a reason (T-05-11). A change to any listed file blocks the release until the harness is re-run and recorded. Versions are informative; the file hashes decide.",
+  "components": {
+    "masking": {
+      "versions": {
+        "rules": "rules-v3",
+        "ner": "CAMeL-Lab/bert-base-arabic-camelbert-msa-ner@54e2905e + dslim/bert-base-NER@d1a3e8f1 (ONNX, local)"
+      },
+      "files": [
+        "apps/ai-service/makanna_ai/masking/detectors.py",
+        "apps/ai-service/makanna_ai/masking/fingerprints.py",
+        "apps/ai-service/makanna_ai/masking/ner.py",
+        "infra/ner/prepare_models.py"
+      ]
+    },
+    "extraction": {
+      "versions": {
+        "extractor": "lexical-v1",
+        "lexicon": "lexicon-dev-sample-v0.2"
+      },
+      "files": [
+        "apps/ai-service/makanna_ai/extraction/linker.py",
+        "apps/ai-service/makanna_ai/extraction/lexicon.py",
+        "apps/ai-service/makanna_ai/extraction/model.py",
+        "apps/ai-service/makanna_ai/extraction/vacancy.py",
+        "apps/ai-service/makanna_ai/extraction/lexicons/dev-sample-v0.json"
+      ]
+    },
+    "embeddings": {
+      "versions": {
+        "model": "BAAI/bge-m3@5617a9f6 (ONNX, local)",
+        "input": "embedding-input-v1, skill-input-v1"
+      },
+      "files": [
+        "apps/ai-service/makanna_ai/embeddings/local.py",
+        "apps/ai-service/makanna_ai/jobs/embed.py",
+        "infra/embeddings/prepare_bge_m3.py"
+      ]
+    },
+    "matcher": {
+      "versions": {
+        "scorer": "composite-v1",
+        "config": "scoring-v0-provisional"
+      },
+      "files": [
+        "apps/ai-service/makanna_ai/matching/scorer.py",
+        "apps/ai-service/makanna_ai/matching/features.py",
+        "apps/ai-service/makanna_ai/evaluation/harness/scoring-v0-provisional.json",
+        "apps/core-api/src/db/migrations/0019_match_runs.sql"
+      ]
+    },
+    "explanations": {
+      "versions": {
+        "templates": "reasons-v1"
+      },
+      "files": [
+        "apps/ai-service/makanna_ai/explanations/templates.py",
+        "apps/ai-service/makanna_ai/explanations/reasons.py",
+        "apps/ai-service/makanna_ai/explanations/grounding.py",
+        "apps/ai-service/makanna_ai/explanations/phrasing.py"
+      ]
+    },
+    "evaluation": {
+      "versions": {
+        "dataset": "eval-synth-v1",
+        "rubric": "rubric-v0.1",
+        "harness": "makanna-harness-v1"
+      },
+      "files": [
+        "data/synthetic/evaluation/eval-synth-v1/dataset-manifest.json",
+        "apps/ai-service/makanna_ai/evaluation/harness/grading.py",
+        "apps/ai-service/makanna_ai/evaluation/harness/metrics.py",
+        "apps/ai-service/makanna_ai/evaluation/harness/pipeline.py"
+      ]
+    },
+    "ocr": {
+      "versions": {
+        "ocr": "tesseract-ocr-v1",
+        "engine": "tesseract 5.3.4, ara+eng data 1:4.1.0-2 (sha256 pinned in ocr.py)"
+      },
+      "files": [
+        "apps/ai-service/makanna_ai/ingestion/ocr.py"
+      ],
+      "evaluatedBy": "infra/ocr/evaluate_ocr.py (docs/evidence/MS-3/ocr-arabic-english.md); the matching harness reads text CVs and does not exercise OCR"
+    }
+  },
+  "evaluations": [
+    {
+      "date": "2026-12-12T11:54Z",
+      "components": {
+        "embeddings": "45853879d7a2f763d4dad742caf3f1ea9dcf12a46a81e0d52f6b679457d7429a",
+        "evaluation": "0de5fd7fa36910d1aceae929c1baf64c05d13c277c3cc922666c684ea8f63fb6",
+        "explanations": "b6f1afe99f5e522905b861e858d416e3fe716fd70b19f568fdafd84ede8d2832",
+        "extraction": "f0522b1a863eb588c503ad0c7f9ca16489cd7fa071dceee44c706556df5b203e",
+        "masking": "a635a8a31d0f95af64a6c9a6f6f789b4ffa743bd6189bf3eb661e63d02e994d3",
+        "matcher": "bf637258003e038164c93560afdead92c33d99b2a4e5d2edc7f896c2ea0a7a1d"
+      },
+      "fingerprint": "6231f8f5d524d17f46fb402d605941d89482cdbf5780c8de21cada528dc61256",
+      "reports": [
+        {
+          "path": "docs/evidence/MS-3/evaluation/report-dev-extracted.json",
+          "sha256": "dd9a050348fd43c6f7b3300a644383d0277df128240a6ba94dd5c18fb4949401"
+        },
+        {
+          "path": "docs/evidence/MS-3/evaluation/report-dev-confirmed.json",
+          "sha256": "ad442e485fe88cc76c7f6da046077e7a8aad8e0f474259a55c71f57d9663fc4e"
+        },
+        {
+          "path": "docs/evidence/MS-3/evaluation/report-test-extracted.json",
+          "sha256": "4c4d3067d92b074079c0ccffb93343e37baa61528cc5aa05281823e6a72f27f4"
+        },
+        {
+          "path": "docs/evidence/MS-3/evaluation/report-test-confirmed.json",
+          "sha256": "3810b45ed7a8e2e9bf6a0058ac9e02265a6d4d993a912fad9fedf246b56cc88f"
+        }
+      ],
+      "note": "T-05-10/T-05-11 first recorded evaluation, 12 Dec 2026: eval-synth-v1 dev and test splits, BGE-M3@5617a9f6 local ONNX, rules-v2 + fingerprints + CAMeL/dslim NER (ONNX), scoring-v0-provisional, reasons-v1. Local run, not CI. Test split not frozen."
+    },
+    {
+      "date": "2026-12-12T12:40Z",
+      "components": {
+        "embeddings": "45853879d7a2f763d4dad742caf3f1ea9dcf12a46a81e0d52f6b679457d7429a",
+        "evaluation": "0de5fd7fa36910d1aceae929c1baf64c05d13c277c3cc922666c684ea8f63fb6",
+        "explanations": "b6f1afe99f5e522905b861e858d416e3fe716fd70b19f568fdafd84ede8d2832",
+        "extraction": "f0522b1a863eb588c503ad0c7f9ca16489cd7fa071dceee44c706556df5b203e",
+        "masking": "00b9f4161d0bab3f2aab269973509c5586b6c6ef2730f698b36b1c5e112e0c74",
+        "matcher": "bf637258003e038164c93560afdead92c33d99b2a4e5d2edc7f896c2ea0a7a1d",
+        "ocr": "5b8f7d9a11bc4c67b79128afd7ce99954be67aa6579de8dcdbdc5e4def193788"
+      },
+      "fingerprint": "8c7d15b67031b3b2cea8114762df372766109ad7f5755b5bab3d35e4e2228240",
+      "reports": [
+        {
+          "path": "docs/evidence/MS-3/evaluation/report-dev-extracted.json",
+          "sha256": "a9560d972c70b48b0c959d4300c0044852524c72ef9a0e6d83c23575ad53be76"
+        },
+        {
+          "path": "docs/evidence/MS-3/evaluation/report-dev-confirmed.json",
+          "sha256": "dbb41976ab7906f6a82a26b71b978232dbadf70d86e45e9e72b214ce681afa34"
+        },
+        {
+          "path": "docs/evidence/MS-3/evaluation/report-test-extracted.json",
+          "sha256": "7e2725319130901e5cb8348e191b62ef8477545f44493d36d2df09b731712755"
+        },
+        {
+          "path": "docs/evidence/MS-3/evaluation/report-test-confirmed.json",
+          "sha256": "81d8d83a49f6aca867a0d25291b6100a008e19d6502aa17e5cfd60eeaff144f2"
+        }
+      ],
+      "note": "Privacy gaps PR 57, 12 Dec 2026: masking rules-v3 (disguised identifiers); OCR component registered (evaluated separately, ocr-arabic-english.md). eval-synth-v1 dev and test, BGE-M3@5617a9f6 and CAMeL/dslim NER via ONNX, scoring-v0-provisional, reasons-v1. Results unchanged within 0.001 of the first recording. Local run, not CI. Test split not frozen."
+    },
+    {
+      "date": "2026-12-12T13:51Z",
+      "components": {
+        "embeddings": "45853879d7a2f763d4dad742caf3f1ea9dcf12a46a81e0d52f6b679457d7429a",
+        "evaluation": "edf08a824eebaa6f634235191c3777af472cedc6219d22b0a83fd4835cb745be",
+        "explanations": "b6f1afe99f5e522905b861e858d416e3fe716fd70b19f568fdafd84ede8d2832",
+        "extraction": "f0522b1a863eb588c503ad0c7f9ca16489cd7fa071dceee44c706556df5b203e",
+        "masking": "0272d43728a0a22ee073523f93669253611091bbdc71502b08d028e261cb7469",
+        "matcher": "bf637258003e038164c93560afdead92c33d99b2a4e5d2edc7f896c2ea0a7a1d",
+        "ocr": "5b8f7d9a11bc4c67b79128afd7ce99954be67aa6579de8dcdbdc5e4def193788"
+      },
+      "fingerprint": "73364088a2c8dd06ebf5d1eb7cea2c8854d2936e7dc797fa5931b82886ae1423",
+      "reports": [
+        {
+          "path": "docs/evidence/MS-3/evaluation/report-dev-extracted.json",
+          "sha256": "2f5a6b8ea37f040422962ca06335519060069bdf8114c00ae92c79ea0d759d58"
+        },
+        {
+          "path": "docs/evidence/MS-3/evaluation/report-dev-confirmed.json",
+          "sha256": "1aca1904ee0705663af3d8ed6fc2e5c830e1b18369994a14e8f4c69f9a52ba62"
+        },
+        {
+          "path": "docs/evidence/MS-3/evaluation/report-test-extracted.json",
+          "sha256": "92ca41cf130c9f63ffe2cdb01d4adceee15fb900b176f8dd0d7ef8fcdfe60f5e"
+        },
+        {
+          "path": "docs/evidence/MS-3/evaluation/report-test-confirmed.json",
+          "sha256": "d219a36a500d6675bd498f6ac4d7a130e36b4233ddef6e21b703bb10d2bfda60"
+        }
+      ],
+      "note": "12 Dec 2026: rerun after D-23 name-part fingerprints (masking/fingerprints.py, harness pipeline); BGE-M3 + ONNX NER, local run, not CI; scores unchanged"
+    }
+  ]
+}

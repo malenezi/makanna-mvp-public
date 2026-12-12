@@ -14,3 +14,7 @@ apps/ai-service/uv.lock
 packages/contracts/generated
 **/storybook-static
 **/test-results
+
+# Hashed evidence: the model registry (T-05-11) records these bytes
+data/synthetic/evaluation/
+docs/evidence/MS-3/evaluation/

@@ -12,6 +12,11 @@ const PATTERNS: Array<[RegExp, string]> = [
 export const REDACT_PATHS = [
   'req.headers.authorization',
   'req.headers.cookie',
+  // A service signature is replayable for five minutes (T-06-02 review): never written to a log.
+  'req.headers["x-makanna-signature"]',
+  // CV processing bodies (file, keyed identifier fingerprints), should any ever reach a log line.
+  '*.fingerprints',
+  '*.content',
   '*.password',
   '*.otp',
   '*.nationalId',

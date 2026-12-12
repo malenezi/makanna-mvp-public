@@ -1,0 +1,13 @@
+{
+  "version": "scoring-v0-provisional",
+  "weights": {
+    "requiredCoverage": 0.35,
+    "preferredCoverage": 0.15,
+    "semanticSimilarity": 0.25,
+    "experienceRelevance": 0.15,
+    "qualificationsLanguages": 0.1
+  },
+  "relatedSkillThreshold": 0.85,
+  "relatedSkillCredit": 0.5,
+  "belowThreshold": 0.4
+}

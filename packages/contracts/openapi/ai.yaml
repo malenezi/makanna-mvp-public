@@ -2,7 +2,12 @@ openapi: 3.1.0
 info:
   title: MAKANNA AI service (internal)
   version: 0.0.0
-  description: Contract-first (ADR-007). Synthetic examples only.
+  description: >-
+    Contract-first (ADR-007). Internal only, reachable on the private network. Jobs are asynchronous: core
+    posts a job with its own job id as the Idempotency-Key and gets 202; the result comes back as a signed
+    callback to core (`/api/v1/internal/ai-jobs/{jobId}/result`), with GET /v1/jobs/{type}/{jobId} as the polling
+    fallback. Every call carries X-Makanna-Signature. Payloads hold ids and versions, never CV text or
+    identifiers. Synthetic examples only.
 servers:
   - url: http://localhost:8000
 paths:
@@ -21,8 +26,121 @@ paths:
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problem' }
+  /v1/jobs/{type}:
+    post:
+      operationId: submitJob
+      summary: Submit an asynchronous job (T-05-01)
+      security:
+        - serviceSignature: []
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/JobType' }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: The job id core created; must equal body.jobId. A repeat with the same body returns the existing job; a different body is refused.
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/JobRequest' }
+      responses:
+        '202':
+          description: Accepted (or already accepted with the same body)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Job' }
+        '400':
+          description: Malformed request
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '401':
+          description: Missing or invalid service signature
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: Same job id with a different body
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /v1/jobs/{type}/{jobId}:
+    get:
+      operationId: getJob
+      summary: Job status (polling fallback when a callback is lost)
+      security:
+        - serviceSignature: []
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/JobType' }
+        - name: jobId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: The job
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Job' }
+        '401':
+          description: Missing or invalid service signature
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Unknown job
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
 components:
+  securitySchemes:
+    serviceSignature:
+      type: apiKey
+      in: header
+      name: X-Makanna-Signature
+      description: 't=<unix seconds>,v1=<hex HMAC-SHA256 of METHOD\nPATH\nT\nSHA256(body)> with the shared service secret; 300 s replay window'
   schemas:
+    JobType:
+      type: string
+      enum: [process_cv, extract_vacancy, embed_profile, embed_vacancy, embed_skills, match_vacancy]
+    JobRequest:
+      type: object
+      additionalProperties: false
+      required: [jobId, payload]
+      properties:
+        jobId: { type: string, format: uuid }
+        payload:
+          type: object
+          description: Ids, versions and references to stored objects; never CV text or identifiers
+    Job:
+      type: object
+      required: [jobId, type, status]
+      properties:
+        jobId: { type: string, format: uuid }
+        type: { $ref: '#/components/schemas/JobType' }
+        status: { type: string, enum: [queued, running, succeeded, failed] }
+        errorCode: { type: string }
+        callback:
+          type: string
+          enum: [pending, delivered, failed]
+          description: Delivery state of the signed result callback to core
     Health:
       type: object
       required: [status]

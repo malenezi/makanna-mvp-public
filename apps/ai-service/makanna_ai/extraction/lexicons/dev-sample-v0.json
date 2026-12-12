@@ -1,0 +1,228 @@
+{
+  "$comment": "Development extraction lexicon for the dev-sample-v0 taxonomy (synthetic, not an official classification; OD-06 open). labels = the taxonomy names; aliases = other names for the same skill (explicit mentions); acronyms = case-sensitive Latin abbreviations (explicit, lower confidence); indicators = activities or tools that suggest the skill without naming it (inferred, always sent for review). Written by hand for development; not derived from any person's data. occupations (v0.2, T-05-06) = taxonomy occupation names, other names and the core skills used to suggest an occupation for a vacancy; synthetic, for development only.",
+  "version": "lexicon-dev-sample-v0.2",
+  "taxonomyVersion": "dev-sample-v0",
+  "sample": true,
+  "skills": {
+    "acc.gl": {
+      "labels": { "ar": ["المحاسبة العامة"], "en": ["General accounting"] },
+      "aliases": { "ar": ["محاسبة عامة", "المحاسبة المالية"], "en": ["financial accounting", "bookkeeping"] },
+      "indicators": { "ar": ["القيود اليومية", "قيود اليومية", "إقفال الحسابات", "دفتر الأستاذ"], "en": ["journal entries", "month-end close", "general ledger"] }
+    },
+    "acc.fs": {
+      "labels": { "ar": ["إعداد القوائم المالية"], "en": ["Financial statements preparation"] },
+      "aliases": { "ar": ["القوائم المالية"], "en": ["financial statements", "financial reporting"] },
+      "indicators": { "ar": ["الميزانية العمومية", "قائمة الدخل", "قائمة التدفقات النقدية"], "en": ["balance sheet", "balance sheets", "income statement", "income statements", "cash flow statement"] }
+    },
+    "acc.vat": {
+      "labels": { "ar": ["الامتثال لضريبة القيمة المضافة"], "en": ["VAT compliance"] },
+      "aliases": { "ar": ["ضريبة القيمة المضافة"], "en": ["value added tax", "value-added tax"] },
+      "acronyms": ["VAT"],
+      "indicators": { "ar": ["الإقرارات الضريبية", "إقرارات ضريبية", "ضريبة المدخلات"], "en": ["tax returns", "input tax", "output tax"] }
+    },
+    "acc.ap": {
+      "labels": { "ar": ["الحسابات الدائنة"], "en": ["Accounts payable"] },
+      "aliases": { "ar": ["حسابات الموردين", "الذمم الدائنة"], "en": ["payables"] },
+      "indicators": { "ar": ["فواتير الموردين", "مدفوعات الموردين"], "en": ["supplier invoices", "vendor payments", "vendor invoices"] }
+    },
+    "acc.recon": {
+      "labels": { "ar": ["التسويات البنكية"], "en": ["Bank reconciliation"] },
+      "aliases": { "ar": ["التسوية البنكية", "المطابقات البنكية"], "en": ["bank reconciliations", "account reconciliation"] },
+      "indicators": { "ar": ["كشوف الحساب البنكية", "كشف الحساب البنكي"], "en": ["bank statements", "bank statement", "reconciliations"] }
+    },
+    "acc.erp": {
+      "labels": { "ar": ["أنظمة تخطيط موارد المؤسسة المحاسبية"], "en": ["Accounting ERP systems"] },
+      "aliases": { "ar": ["أنظمة تخطيط موارد المؤسسة", "نظام تخطيط موارد المؤسسة"], "en": ["ERP systems", "ERP system"] },
+      "acronyms": ["ERP"],
+      "indicators": { "ar": ["ساب", "أوراكل المالي"], "en": ["SAP FI", "Oracle Financials", "Odoo accounting"] }
+    },
+    "hr.recruit": {
+      "labels": { "ar": ["الاستقطاب والتوظيف"], "en": ["Recruitment"] },
+      "aliases": { "ar": ["الاستقطاب", "التوظيف"], "en": ["recruiting", "talent acquisition", "hiring"] },
+      "indicators": { "ar": ["المقابلات الوظيفية", "فرز السير الذاتية"], "en": ["job interviews", "screened applicants", "shortlisted candidates"] }
+    },
+    "hr.payroll": {
+      "labels": { "ar": ["مسيّرات الرواتب"], "en": ["Payroll"] },
+      "aliases": { "ar": ["مسيرات الرواتب", "الرواتب والأجور", "إعداد الرواتب"], "en": ["payroll processing", "salary processing"] },
+      "indicators": { "ar": ["كشوف الرواتب", "صرف الرواتب"], "en": ["salary slips", "payslips", "end-of-service calculations"] }
+    },
+    "hr.labor": {
+      "labels": { "ar": ["نظام العمل السعودي"], "en": ["Saudi labor law"] },
+      "aliases": { "ar": ["نظام العمل"], "en": ["Saudi labour law", "labor law", "labour law"] },
+      "indicators": { "ar": ["عقود العمل", "لائحة تنظيم العمل"], "en": ["employment contracts", "work regulations"] }
+    },
+    "hr.onboard": {
+      "labels": { "ar": ["تهيئة الموظفين الجدد"], "en": ["Employee onboarding"] },
+      "aliases": { "ar": ["التهيئة الوظيفية"], "en": ["onboarding"] },
+      "indicators": { "ar": ["برامج التعريف بالمنشأة", "استقبال الموظفين الجدد"], "en": ["orientation programmes", "orientation programs", "new hire orientation"] }
+    },
+    "hr.perf": {
+      "labels": { "ar": ["إدارة الأداء"], "en": ["Performance management"] },
+      "aliases": { "ar": ["تقييم الأداء"], "en": ["performance appraisal", "performance reviews"] },
+      "acronyms": ["KPI", "KPIs"],
+      "indicators": { "ar": ["مؤشرات الأداء", "الأهداف السنوية للموظفين"], "en": ["annual appraisals", "goal setting"] }
+    },
+    "hr.hris": {
+      "labels": { "ar": ["أنظمة معلومات الموارد البشرية"], "en": ["HR information systems"] },
+      "aliases": { "ar": ["نظام معلومات الموارد البشرية"], "en": ["HR information system", "HR systems"] },
+      "acronyms": ["HRIS", "HRMS"],
+      "indicators": { "ar": ["سجلات الموظفين الإلكترونية"], "en": ["employee records system", "SuccessFactors", "Workday"] }
+    },
+    "it.helpdesk": {
+      "labels": { "ar": ["الدعم الفني لمكتب المساعدة"], "en": ["Help desk support"] },
+      "aliases": { "ar": ["الدعم الفني", "مكتب المساعدة"], "en": ["helpdesk", "help desk", "IT support", "service desk"] },
+      "indicators": { "ar": ["تذاكر الدعم", "بلاغات المستخدمين"], "en": ["support tickets", "user tickets", "ticketing system"] }
+    },
+    "it.network": {
+      "labels": { "ar": ["إدارة الشبكات"], "en": ["Network administration"] },
+      "aliases": { "ar": ["الشبكات"], "en": ["network management", "networking"] },
+      "acronyms": ["LAN", "WAN", "CCNA"],
+      "indicators": { "ar": ["المحولات والموجهات", "إعداد الموجهات"], "en": ["switches and routers", "configured routers", "VLANs", "firewall rules"] }
+    },
+    "it.windows": {
+      "labels": { "ar": ["إدارة خوادم ويندوز"], "en": ["Windows Server administration"] },
+      "aliases": { "ar": ["خوادم ويندوز", "ويندوز سيرفر"], "en": ["Windows Server", "Windows servers"] },
+      "indicators": { "ar": ["أكتف دايركتوري", "سياسات المجموعة"], "en": ["Active Directory", "Group Policy"] }
+    },
+    "it.security": {
+      "labels": { "ar": ["أساسيات أمن المعلومات"], "en": ["Information security basics"] },
+      "aliases": { "ar": ["أمن المعلومات", "الأمن السيبراني"], "en": ["information security", "cybersecurity", "cyber security"] },
+      "indicators": { "ar": ["إدارة الصلاحيات", "تحديثات الأمان"], "en": ["access control", "security patches", "phishing awareness"] }
+    },
+    "it.hardware": {
+      "labels": { "ar": ["صيانة الأجهزة"], "en": ["Hardware troubleshooting"] },
+      "aliases": { "ar": ["صيانة الحاسب", "صيانة الحاسبات"], "en": ["hardware maintenance", "hardware repair"] },
+      "indicators": { "ar": ["تركيب الطابعات", "استبدال القطع"], "en": ["replaced faulty components", "printer installation", "laptop repairs"] }
+    },
+    "it.backup": {
+      "labels": { "ar": ["النسخ الاحتياطي والاستعادة"], "en": ["Backup and recovery"] },
+      "aliases": { "ar": ["النسخ الاحتياطي"], "en": ["backups", "data backup", "disaster recovery"] },
+      "indicators": { "ar": ["استعادة البيانات"], "en": ["restore tests", "data restoration"] }
+    },
+    "sales.b2b": {
+      "labels": { "ar": ["مبيعات الشركات"], "en": ["B2B sales"] },
+      "aliases": { "ar": ["مبيعات قطاع الأعمال"], "en": ["corporate sales", "business-to-business sales"] },
+      "acronyms": ["B2B"],
+      "indicators": { "ar": ["عقود الشركات", "حسابات الشركات الكبرى"], "en": ["corporate accounts", "enterprise clients", "key accounts"] }
+    },
+    "sales.crm": {
+      "labels": { "ar": ["إدارة علاقات العملاء"], "en": ["CRM management"] },
+      "aliases": { "ar": ["علاقات العملاء"], "en": ["customer relationship management"] },
+      "acronyms": ["CRM"],
+      "indicators": { "ar": ["سالسفورس"], "en": ["Salesforce", "HubSpot", "Dynamics 365"] }
+    },
+    "sales.negotiation": {
+      "labels": { "ar": ["التفاوض"], "en": ["Negotiation"] },
+      "aliases": { "ar": ["مهارات التفاوض"], "en": ["negotiating", "negotiation skills"] },
+      "indicators": { "ar": ["إبرام الصفقات", "شروط التعاقد"], "en": ["closed deals", "contract terms", "price discussions"] }
+    },
+    "sales.retail": {
+      "labels": { "ar": ["مبيعات التجزئة"], "en": ["Retail sales"] },
+      "aliases": { "ar": ["البيع بالتجزئة"], "en": ["retail"] },
+      "indicators": { "ar": ["نقاط البيع", "صالة العرض"], "en": ["point of sale", "showroom", "store sales"] }
+    },
+    "sales.forecast": {
+      "labels": { "ar": ["التنبؤ بالمبيعات"], "en": ["Sales forecasting"] },
+      "aliases": { "ar": ["توقعات المبيعات"], "en": ["sales forecasts", "demand forecasting"] },
+      "indicators": { "ar": ["خطط المبيعات الربعية", "مستهدفات المبيعات"], "en": ["sales pipeline", "quarterly targets", "sales targets"] }
+    },
+    "sales.demo": {
+      "labels": { "ar": ["عرض المنتجات"], "en": ["Product presentation"] },
+      "aliases": { "ar": ["العروض التقديمية للمنتجات"], "en": ["product demos", "product demonstrations", "product presentations"] },
+      "indicators": { "ar": ["عروض للعملاء"], "en": ["client presentations", "customer demos"] }
+    },
+    "log.warehouse": {
+      "labels": { "ar": ["إدارة المستودعات"], "en": ["Warehouse management"] },
+      "aliases": { "ar": ["المستودعات"], "en": ["warehousing", "warehouse operations"] },
+      "acronyms": ["WMS"],
+      "indicators": { "ar": ["الاستلام والتخزين", "أوامر الصرف"], "en": ["goods receipt", "picking and packing", "dispatch orders"] }
+    },
+    "log.inventory": {
+      "labels": { "ar": ["مراقبة المخزون"], "en": ["Inventory control"] },
+      "aliases": { "ar": ["إدارة المخزون", "الجرد"], "en": ["inventory management", "stock control"] },
+      "indicators": { "ar": ["الجرد الدوري", "مستويات المخزون"], "en": ["cycle counts", "stock levels", "stocktaking"] }
+    },
+    "log.procurement": {
+      "labels": { "ar": ["المشتريات"], "en": ["Procurement"] },
+      "aliases": { "ar": ["إدارة المشتريات", "التوريد"], "en": ["purchasing", "sourcing"] },
+      "indicators": { "ar": ["أوامر الشراء", "طلبات عروض الأسعار"], "en": ["purchase orders", "requests for quotation", "supplier selection"] }
+    },
+    "log.fleet": {
+      "labels": { "ar": ["إدارة الأسطول"], "en": ["Fleet management"] },
+      "aliases": { "ar": ["إدارة أسطول النقل"], "en": ["fleet operations"] },
+      "indicators": { "ar": ["جدولة السائقين", "صيانة المركبات"], "en": ["vehicle maintenance", "driver scheduling", "route planning"] }
+    },
+    "log.customs": {
+      "labels": { "ar": ["التخليص الجمركي"], "en": ["Customs clearance"] },
+      "aliases": { "ar": ["الإجراءات الجمركية"], "en": ["customs brokerage", "customs procedures"] },
+      "indicators": { "ar": ["البيانات الجمركية", "فسح الشحنات"], "en": ["customs declarations", "import permits", "shipment release"] }
+    },
+    "log.supply": {
+      "labels": { "ar": ["تخطيط سلاسل الإمداد"], "en": ["Supply chain planning"] },
+      "aliases": { "ar": ["سلاسل الإمداد", "سلسلة الإمداد"], "en": ["supply chain", "supply chain management"] },
+      "indicators": { "ar": ["تخطيط الطلب", "خطط التوريد"], "en": ["demand planning", "supply plans"] }
+    }
+  },
+  "occupations": {
+    "acc.accountant": {
+      "family": "acc",
+      "labels": { "ar": ["محاسب"], "en": ["Accountant"] },
+      "aliases": { "ar": ["محاسب عام"], "en": ["general accountant", "staff accountant"] },
+      "skills": ["acc.gl", "acc.fs", "acc.recon", "acc.vat", "acc.erp"]
+    },
+    "acc.ap_clerk": {
+      "family": "acc",
+      "labels": { "ar": ["محاسب حسابات دائنة"], "en": ["Accounts payable clerk"] },
+      "aliases": { "ar": ["محاسب ذمم دائنة", "موظف حسابات دائنة"], "en": ["AP clerk", "accounts payable accountant", "accounts payable specialist"] },
+      "skills": ["acc.ap", "acc.recon", "acc.erp"]
+    },
+    "hr.specialist": {
+      "family": "hr",
+      "labels": { "ar": ["أخصائي موارد بشرية"], "en": ["HR specialist"] },
+      "aliases": { "ar": ["أخصائي الموارد البشرية", "موظف موارد بشرية"], "en": ["human resources specialist", "HR generalist", "HR officer"] },
+      "skills": ["hr.recruit", "hr.onboard", "hr.labor", "hr.perf", "hr.hris"]
+    },
+    "hr.payroll_officer": {
+      "family": "hr",
+      "labels": { "ar": ["مسؤول رواتب"], "en": ["Payroll officer"] },
+      "aliases": { "ar": ["مسؤول الرواتب", "أخصائي رواتب", "محاسب رواتب"], "en": ["payroll specialist", "payroll administrator", "payroll accountant"] },
+      "skills": ["hr.payroll", "hr.labor", "hr.hris"]
+    },
+    "it.support_tech": {
+      "family": "it",
+      "labels": { "ar": ["فني دعم تقني"], "en": ["IT support technician"] },
+      "aliases": { "ar": ["فني الدعم الفني", "فني دعم فني", "أخصائي دعم فني"], "en": ["help desk technician", "IT support specialist", "desktop support technician"] },
+      "skills": ["it.helpdesk", "it.hardware", "it.windows", "it.backup"]
+    },
+    "it.network_tech": {
+      "family": "it",
+      "labels": { "ar": ["فني شبكات"], "en": ["Network technician"] },
+      "aliases": { "ar": ["فني الشبكات"], "en": ["network support technician"] },
+      "skills": ["it.network", "it.security", "it.windows", "it.hardware"]
+    },
+    "sales.rep": {
+      "family": "sales",
+      "labels": { "ar": ["مندوب مبيعات"], "en": ["Sales representative"] },
+      "aliases": { "ar": ["مندوب المبيعات", "ممثل مبيعات"], "en": ["sales rep", "sales executive", "account executive"] },
+      "skills": ["sales.b2b", "sales.crm", "sales.negotiation", "sales.demo", "sales.forecast"]
+    },
+    "sales.retail_associate": {
+      "family": "sales",
+      "labels": { "ar": ["موظف مبيعات تجزئة"], "en": ["Retail sales associate"] },
+      "aliases": { "ar": ["بائع تجزئة", "موظف مبيعات في متجر"], "en": ["sales associate", "retail associate", "store associate"] },
+      "skills": ["sales.retail", "sales.demo", "log.inventory"]
+    },
+    "log.coordinator": {
+      "family": "log",
+      "labels": { "ar": ["منسق لوجستي"], "en": ["Logistics coordinator"] },
+      "aliases": { "ar": ["منسق لوجستيات", "منسق الخدمات اللوجستية"], "en": ["logistics officer", "logistics specialist"] },
+      "skills": ["log.fleet", "log.customs", "log.supply", "log.procurement"]
+    },
+    "log.warehouse_supervisor": {
+      "family": "log",
+      "labels": { "ar": ["مشرف مستودع"], "en": ["Warehouse supervisor"] },
+      "aliases": { "ar": ["مشرف المستودع", "مشرف مستودعات"], "en": ["warehouse lead"] },
+      "skills": ["log.warehouse", "log.inventory", "log.fleet"]
+    }
+  }
+}

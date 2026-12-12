@@ -1,0 +1,148 @@
+=== deploy r2 (previous) (15:15:53Z)
+2026-12-12T15:16:00Z VERIFIED r2 (cosign-key): keycloak core-api ai-service web
+time="2026-12-12T15:16:00Z" level=warning msg="volume \"makanna-staging_clamdb\" already exists but was not created by Docker Compose. Use `external: true` to use an existing volume"
+applied 0000_foundation.sql
+applied 0001_audit_chain.sql
+applied 0002_tenancy.sql
+applied 0003_invitations.sql
+applied 0004_outbox_idempotency.sql
+applied 0005_invitation_contact_check.sql
+applied 0006_reference_data.sql
+applied 0007_establishment_registration.sql
+applied 0008_vacancies.sql
+applied 0009_consents.sql
+applied 0010_candidates.sql
+applied 0011_cv_documents.sql
+applied 0012_cv_consent_gate.sql
+applied 0013_ai_jobs.sql
+applied 0014_cv_erasure.sql
+applied 0015_cv_processing.sql
+applied 0016_vacancy_extraction.sql
+applied 0017_embeddings.sql
+applied 0018_skill_embeddings.sql
+applied 0019_match_runs.sql
+applied 0020_match_reasons.sql
+applied 0021_cv_processing_sla.sql
+{"msg":"taxonomy version imported","versionId":1,"code":"dev-sample-v0","published":true,"counts":{"jobFamilies":5,"occupations":10,"skills":30,"economicActivities":8,"localizationDecisions":3}}
+time="2026-12-12T15:16:51Z" level=warning msg="volume \"makanna-staging_clamdb\" already exists but was not created by Docker Compose. Use `external: true` to use an existing volume"
+2026-12-12T15:17:13Z DEPLOYED r2
+ok   keycloak realm
+ok   core live
+ok   core ready
+ok   core refuses anonymous
+ok   ai ready (scanner, models)
+ok   ai scanner trust
+ok   web ar rtl first byte
+ok   web en ltr first byte
+ok   web security headers
+ok   audit chain intact
+ok   running images are r2
+2026-12-12T15:17:14Z LIVE r2 (previous: none)
+=== deploy r3 (current) (15:17:14Z)
+2026-12-12T15:17:20Z VERIFIED r3 (cosign-key): keycloak core-api ai-service web
+time="2026-12-12T15:17:21Z" level=warning msg="volume \"makanna-staging_clamdb\" already exists but was not created by Docker Compose. Use `external: true` to use an existing volume"
+{"msg":"taxonomy version already present, skipped","code":"dev-sample-v0"}
+NOTICE:  role "makanna_app" has already been granted membership in role "app_rw" by role "makanna_owner"
+NOTICE:  role "makanna_app" has already been granted membership in role "app_audit_writer" by role "makanna_owner"
+time="2026-12-12T15:17:46Z" level=warning msg="volume \"makanna-staging_clamdb\" already exists but was not created by Docker Compose. Use `external: true` to use an existing volume"
+2026-12-12T15:18:19Z DEPLOYED r3
+ok   keycloak realm
+ok   core live
+ok   core ready
+ok   core refuses anonymous
+ok   ai ready (scanner, models)
+ok   ai scanner trust
+ok   web ar rtl first byte
+ok   web en ltr first byte
+ok   web security headers
+ok   audit chain intact
+ok   running images are r3
+2026-12-12T15:18:20Z LIVE r3 (previous: r2)
+=== journeys against r3 (15:18:20Z)
+[1/9] e2e-journeys/idle.spec.ts:26:1 › the page warns before the end and moves to «انتهت جلستك» when idle
+[2/9] e2e-journeys/idle.spec.ts:35:1 › the server refuses an idle session even without the page script
+[3/9] e2e-journeys/increment1.spec.ts:38:1 › a seeker opens the invitation, signs in with an SMS code, accepts and lands in the seeker experience (ar)
+[4/9] e2e-journeys/increment1.spec.ts:99:1 › a forwarded link cannot be used by someone else; the invited HR officer accepts and lands in the employer experience (en)
+[5/9] e2e-journeys/increment1.spec.ts:151:1 › without a session every experience redirects to sign-in, keeping the destination
+[6/9] e2e-journeys/increment1.spec.ts:163:1 › an administrator signs in with code and TOTP and is not routed into user experiences (ar)
+[7/9] e2e-journeys/increment1.spec.ts:178:1 › invalid invitation links show the explanation state (ar)
+[8/9] e2e-journeys/increment2.spec.ts:46:1 › J-SK-1 and J-SK-4: a seeker decides each consent, builds a profile with a CV and confirmed skills, then withdraws matching (ar, en)
+[9/9] e2e-journeys/increment2.spec.ts:178:1 › J-EM-1 and J-EM-2: a delegate registers the establishment, prepares a vacancy file, publishes after activation, edits, pauses and closes it (ar, en)
+  2 skipped
+  7 passed (1.5m)
+=== rollback (15:19:48Z)
+2026-12-12T15:19:48Z ROLLBACK requested: r3 -> r2
+2026-12-12T15:19:54Z VERIFIED r2 (cosign-key): keycloak core-api ai-service web
+time="2026-12-12T15:19:54Z" level=warning msg="volume \"makanna-staging_clamdb\" already exists but was not created by Docker Compose. Use `external: true` to use an existing volume"
+{"msg":"taxonomy version already present, skipped","code":"dev-sample-v0"}
+NOTICE:  role "makanna_app" has already been granted membership in role "app_rw" by role "makanna_owner"
+NOTICE:  role "makanna_app" has already been granted membership in role "app_audit_writer" by role "makanna_owner"
+time="2026-12-12T15:20:14Z" level=warning msg="volume \"makanna-staging_clamdb\" already exists but was not created by Docker Compose. Use `external: true` to use an existing volume"
+2026-12-12T15:20:47Z DEPLOYED r2
+ok   keycloak realm
+ok   core live
+ok   core ready
+ok   core refuses anonymous
+ok   ai ready (scanner, models)
+ok   ai scanner trust
+ok   web ar rtl first byte
+ok   web en ltr first byte
+ok   web security headers
+ok   audit chain intact
+ok   running images are r2
+2026-12-12T15:20:47Z LIVE r2 (previous: r3)
+rollback took 59 s
+current is r2 after rollback
+=== deploy r4 (broken web image): expect automatic rollback (15:20:48Z)
+2026-12-12T15:20:54Z VERIFIED r4 (cosign-key): keycloak core-api ai-service web
+time="2026-12-12T15:20:54Z" level=warning msg="volume \"makanna-staging_clamdb\" already exists but was not created by Docker Compose. Use `external: true` to use an existing volume"
+{"msg":"taxonomy version already present, skipped","code":"dev-sample-v0"}
+NOTICE:  role "makanna_app" has already been granted membership in role "app_rw" by role "makanna_owner"
+NOTICE:  role "makanna_app" has already been granted membership in role "app_audit_writer" by role "makanna_owner"
+time="2026-12-12T15:21:15Z" level=warning msg="volume \"makanna-staging_clamdb\" already exists but was not created by Docker Compose. Use `external: true` to use an existing volume"
+container makanna-staging-web-1 exited (1)
+2026-12-12T15:21:37Z START FAILED r4
+2026-12-12T15:21:37Z AUTO ROLLBACK to r2
+2026-12-12T15:21:43Z VERIFIED r2 (cosign-key): keycloak core-api ai-service web
+time="2026-12-12T15:21:43Z" level=warning msg="volume \"makanna-staging_clamdb\" already exists but was not created by Docker Compose. Use `external: true` to use an existing volume"
+{"msg":"taxonomy version already present, skipped","code":"dev-sample-v0"}
+NOTICE:  role "makanna_app" has already been granted membership in role "app_rw" by role "makanna_owner"
+NOTICE:  role "makanna_app" has already been granted membership in role "app_audit_writer" by role "makanna_owner"
+time="2026-12-12T15:22:03Z" level=warning msg="volume \"makanna-staging_clamdb\" already exists but was not created by Docker Compose. Use `external: true` to use an existing volume"
+2026-12-12T15:22:36Z DEPLOYED r2
+ok   keycloak realm
+ok   core live
+ok   core ready
+ok   core refuses anonymous
+ok   ai ready (scanner, models)
+ok   ai scanner trust
+ok   web ar rtl first byte
+ok   web en ltr first byte
+ok   web security headers
+ok   audit chain intact
+ok   running images are r2
+2026-12-12T15:22:36Z LIVE r2 (previous: r3)
+current still r2 after the broken release
+=== tampered archive: expect refusal (15:22:37Z)
+2026-12-12T15:22:37Z REFUSED r5: missing archive or signature for keycloak.tar
+=== done (15:22:37Z)
+2026-12-12T15:16:00Z VERIFIED r2 (cosign-key): keycloak core-api ai-service web
+2026-12-12T15:17:13Z DEPLOYED r2
+2026-12-12T15:17:14Z LIVE r2 (previous: none)
+2026-12-12T15:17:20Z VERIFIED r3 (cosign-key): keycloak core-api ai-service web
+2026-12-12T15:18:19Z DEPLOYED r3
+2026-12-12T15:18:20Z LIVE r3 (previous: r2)
+2026-12-12T15:19:48Z ROLLBACK requested: r3 -> r2
+2026-12-12T15:19:54Z VERIFIED r2 (cosign-key): keycloak core-api ai-service web
+2026-12-12T15:20:47Z DEPLOYED r2
+2026-12-12T15:20:47Z LIVE r2 (previous: r3)
+2026-12-12T15:20:54Z VERIFIED r4 (cosign-key): keycloak core-api ai-service web
+2026-12-12T15:21:37Z START FAILED r4
+2026-12-12T15:21:37Z AUTO ROLLBACK to r2
+2026-12-12T15:21:43Z VERIFIED r2 (cosign-key): keycloak core-api ai-service web
+2026-12-12T15:22:36Z DEPLOYED r2
+2026-12-12T15:22:36Z LIVE r2 (previous: r3)
+2026-12-12T15:22:37Z REFUSED r5: missing archive or signature for keycloak.tar
+=== tampered archive (one byte appended to web.tar, all signatures present): expect refusal
+2026-12-12T15:22:52Z REFUSED r5: signature check failed for web.tar
+(release store unchanged: r2, r3; current r2)

@@ -15,13 +15,15 @@ services:
     image: valkey/valkey:8-alpine
     ports: ['6379:6379']
   keycloak:
-    image: quay.io/keycloak/keycloak:26.0
+    build: { context: ../.., dockerfile: infra/docker/keycloak.Dockerfile }
     command: ['start-dev', '--import-realm']
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set KEYCLOAK_ADMIN_PASSWORD in .env}
+      # Development: codes go to the Keycloak log for synthetic accounts only (console sender).
+      MAKANNA_OTP_SENDER: ${MAKANNA_OTP_SENDER:-console}
+      MAKANNA_OTP_HTTP_URL: ${MAKANNA_OTP_HTTP_URL:-}
     ports: ['8080:8080']
-    volumes: ['../keycloak/realm-makanna.json:/opt/keycloak/data/import/realm-makanna.json:ro']
   minio:
     image: minio/minio:latest
     command: ['server', '/data', '--console-address', ':9001']

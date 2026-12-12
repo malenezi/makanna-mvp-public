@@ -1,23 +1,157 @@
-name: CD (skeleton)
-# Builds images only. Deployment jobs are added in MS-2 after the cloud choice (doc 23) is approved.
-# No cloud credentials exist in this repository; they will live in GitHub Environments with required reviewers.
+name: CD (portable staging)
+# T-11-07: every push to main builds the four images, signs each image archive, deploys them to portable
+# staging on the runner (Docker Compose, infra/staging), runs the smoke tests and the browser journeys,
+# then rolls back to the previous release and runs the smoke tests again. Nothing is pushed to a
+# registry and no cloud account is used (D-02: hosting is decided after contracting, doc 23 §12).
+#
+# Signing: keyless cosign with this workflow's GitHub identity. The signature, with the repository and
+# workflow name, the commit and the archive digest, is recorded in the public Sigstore transparency log.
+# Set the repository secrets COSIGN_PRIVATE_KEY, COSIGN_PASSWORD and COSIGN_PUBLIC_KEY to sign with a
+# key instead; nothing is then written to the public log.
+#
+# The previous release is the signed archive set that the last run on main stored in the Actions cache.
+# When it is missing (first run, cache evicted), the previous commit is built from source instead.
 on:
-  push:
-    branches: [main]
+  # Public copy: CD runs on push to main only in the working repository (PUBLIC_COPY.md).
+  workflow_dispatch:
 permissions:
   contents: read
+  id-token: write # keyless signing only; no other use
+concurrency:
+  group: cd-staging
+  cancel-in-progress: false
 jobs:
-  images:
+  staging:
+    name: Deploy, test and roll back portable staging
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        app: [web, core-api, ai-service]
+    timeout-minutes: 120
+    env:
+      MAKANNA_STAGING_HOME: /home/runner/staging/home
+      MAKANNA_MODELS_DIR: /home/runner/staging/models
+      ARTIFACTS: /home/runner/staging/artifacts
     steps:
+      - name: Free disk space (images, models and two releases need about 12 GB)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          docker system prune -af >/dev/null
+          df -h /
       - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v4
-      - uses: docker/build-push-action@v6
+        with: { fetch-depth: 2 }
+      - uses: sigstore/cosign-installer@v3
+      - name: Signing mode
+        env:
+          KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          PUB: ${{ secrets.COSIGN_PUBLIC_KEY }}
+        run: |
+          if [ -n "$KEY" ]; then
+            printf '%s' "$KEY" > "$RUNNER_TEMP/cosign.key"; printf '%s' "$PUB" > "$RUNNER_TEMP/cosign.pub"
+            { echo "MAKANNA_SIGN=cosign-key"; echo "MAKANNA_VERIFY=cosign-key"
+              echo "MAKANNA_COSIGN_KEY=$RUNNER_TEMP/cosign.key"; echo "MAKANNA_COSIGN_PUBKEY=$RUNNER_TEMP/cosign.pub"; } >> "$GITHUB_ENV"
+          else
+            { echo "MAKANNA_SIGN=cosign-keyless"; echo "MAKANNA_VERIFY=cosign-keyless"; } >> "$GITHUB_ENV"
+          fi
+          echo "PREV_SHA=$(git rev-parse --verify -q HEAD^ || true)" >> "$GITHUB_ENV"
+
+      # ---- Models: pinned revisions, hash-checked by the preparation scripts, cached between runs ----
+      - id: models
+        uses: actions/cache@v4
         with:
-          context: .
-          file: infra/docker/${{ matrix.app }}.Dockerfile
-          push: false
-          tags: makanna/${{ matrix.app }}:${{ github.sha }}
+          path: ${{ env.MAKANNA_MODELS_DIR }}
+          key: staging-models-${{ hashFiles('infra/ner/prepare_models.py', 'infra/embeddings/prepare_bge_m3.py') }}
+      - name: Prepare models (cache miss only)
+        if: steps.models.outputs.cache-hit != 'true'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ner-tool"
+          "$RUNNER_TEMP/ner-tool/bin/pip" install -q --index-url https://download.pytorch.org/whl/cpu torch
+          "$RUNNER_TEMP/ner-tool/bin/pip" install -q transformers onnx onnxruntime
+          "$RUNNER_TEMP/ner-tool/bin/python" -I infra/ner/prepare_models.py "$MAKANNA_MODELS_DIR/ner"
+          python3 -I infra/embeddings/prepare_bge_m3.py "$MAKANNA_MODELS_DIR/bge-m3"
+
+      # ---- Current release: build, sign, store for the next run ----
+      - name: Build and sign the current release
+        env: { COSIGN_PASSWORD: '${{ secrets.COSIGN_PASSWORD }}' }
+        run: |
+          for app in keycloak core-api ai-service web; do
+            docker build -q -f "infra/docker/$app.Dockerfile" -t "makanna/$app:${GITHUB_SHA::12}" .
+          done
+          infra/staging/package.sh "${GITHUB_SHA::12}" "$ARTIFACTS/current"
+      - name: Store the signed release for the next run's rollback
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.ARTIFACTS }}/current
+          key: staging-release-${{ github.sha }}
+
+      # ---- Previous release: from the cache, or built from the previous commit ----
+      - id: previous
+        if: env.PREV_SHA != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.ARTIFACTS }}/current
+          key: staging-release-${{ env.PREV_SHA }}
+          lookup-only: true
+      - name: Restore the previous release
+        if: env.PREV_SHA != '' && steps.previous.outputs.cache-hit == 'true'
+        run: |
+          mv "$ARTIFACTS/current" "$RUNNER_TEMP/current-keep"
+      - if: env.PREV_SHA != '' && steps.previous.outputs.cache-hit == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.ARTIFACTS }}/current
+          key: staging-release-${{ env.PREV_SHA }}
+      - name: Place the previous release
+        if: env.PREV_SHA != ''
+        env:
+          {
+            COSIGN_PASSWORD: '${{ secrets.COSIGN_PASSWORD }}',
+            HIT: '${{ steps.previous.outputs.cache-hit }}',
+          }
+        run: |
+          if [ "$HIT" = "true" ]; then
+            mv "$ARTIFACTS/current" "$ARTIFACTS/previous" && mv "$RUNNER_TEMP/current-keep" "$ARTIFACTS/current"
+            echo "previous release restored from the cache"
+          else
+            echo "::notice::previous release not cached; building ${PREV_SHA::12} from source"
+            git worktree add "$RUNNER_TEMP/prev" "$PREV_SHA"
+            for app in keycloak core-api ai-service web; do
+              docker build -q -f "$RUNNER_TEMP/prev/infra/docker/$app.Dockerfile" -t "makanna/$app:${PREV_SHA::12}" "$RUNNER_TEMP/prev"
+            done
+            infra/staging/package.sh "${PREV_SHA::12}" "$ARTIFACTS/previous"
+          fi
+          docker image prune -f >/dev/null
+
+      # ---- Deploy previous, then current; test; roll back; test again ----
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @makanna/web exec playwright install --with-deps chromium
+      - name: Deploy the previous release
+        if: env.PREV_SHA != ''
+        env: { MAKANNA_STAGING_E2E: '1' }
+        run: infra/staging/deploy.sh "${PREV_SHA::12}" "$ARTIFACTS/previous"
+      - name: Deploy the current release (smoke tests included)
+        env: { MAKANNA_STAGING_E2E: '1' }
+        run: infra/staging/deploy.sh "${GITHUB_SHA::12}" "$ARTIFACTS/current"
+      - name: End-to-end journeys against staging (synthetic accounts)
+        env: { DEV_OUTBOX_DIR: '${{ env.MAKANNA_STAGING_HOME }}/outbox' }
+        run: |
+          set -a; . "$MAKANNA_STAGING_HOME/secrets.env"; set +a
+          echo "::add-mask::$KEYCLOAK_ADMIN_PASSWORD"; echo "::add-mask::$POSTGRES_OWNER_PASSWORD"
+          export KC_ADMIN_PASSWORD="$KEYCLOAK_ADMIN_PASSWORD"
+          export DATABASE_URL="postgres://makanna_owner:${POSTGRES_OWNER_PASSWORD}@localhost:5433/makanna"
+          cd apps/web && pnpm exec playwright test -c playwright.journeys.config.ts --trace off
+      - name: Roll back to the previous release, then smoke tests
+        if: env.PREV_SHA != ''
+        env: { MAKANNA_STAGING_E2E: '1' }
+        run: |
+          infra/staging/rollback.sh
+          test "$(cat "$MAKANNA_STAGING_HOME/current")" = "${PREV_SHA::12}"
+      - name: Record
+        if: always()
+        run: |
+          echo "## Portable staging" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"; cat "$MAKANNA_STAGING_HOME/deploy.log" >> "$GITHUB_STEP_SUMMARY" || true; echo '```' >> "$GITHUB_STEP_SUMMARY"
+          while read -r line; do echo "::notice title=staging::$line"; done < <(grep -E 'LIVE|ROLLBACK|FAILED|REFUSED' "$MAKANNA_STAGING_HOME/deploy.log" || true)
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -p makanna-staging logs --tail 120 || true

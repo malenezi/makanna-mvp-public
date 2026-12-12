@@ -3,7 +3,6 @@ import { getTranslations } from 'next-intl/server';
 import { SystemState, type SystemStateVariant } from '@makanna/ui';
 
 type ServerVariant = Exclude<SystemStateVariant, 'error'>;
-// Sign-in (SH-02) arrives with auth in MS-2; until then every action returns to the landing page.
 const KEYS: Record<ServerVariant, { prefix: string; action: 'signIn' | 'home' | 'retry' }> = {
   'session-expired': { prefix: 'expired', action: 'signIn' },
   denied: { prefix: 'denied', action: 'home' },
@@ -28,7 +27,10 @@ export async function SystemPage({
         title={t(`${k.prefix}Title`)}
         body={t(`${k.prefix}Body`)}
         action={
-          <a className="mk-btn mk-btn--primary" href={`/${locale}`}>
+          <a
+            className="mk-btn mk-btn--primary"
+            href={k.action === 'signIn' ? `/api/auth/sign-in?locale=${locale}` : `/${locale}`}
+          >
             {t(k.action)}
           </a>
         }

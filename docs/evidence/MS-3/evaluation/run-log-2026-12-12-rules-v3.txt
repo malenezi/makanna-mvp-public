@@ -1,0 +1,9 @@
+split=dev skills=extracted P@5=0.856 NDCG@10=0.864 masking=1.000 exposureGap=0.074 grounding=1.00
+  561 s
+split=dev skills=confirmed P@5=1.000 NDCG@10=0.921 masking=1.000 exposureGap=0.011 grounding=1.00
+  563 s
+split=test skills=extracted P@5=0.907 NDCG@10=0.881 masking=1.000 exposureGap=0.054 grounding=1.00
+  338 s
+split=test skills=confirmed P@5=1.000 NDCG@10=0.928 masking=1.000 exposureGap=0.059 grounding=1.00
+  352 s
+DONE

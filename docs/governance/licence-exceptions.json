@@ -1,0 +1,20 @@
+{
+  "policy": "CLAUDE.md §6: MIT, Apache-2.0, BSD, ISC, OFL and PostgreSQL licences only inside the product; anything else needs prior approval. Entries with status 'pending' fail the licence check until Prof. Mamdouh decides.",
+  "allowed": ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "OFL-1.1", "PostgreSQL"],
+  "exceptions": [
+    { "ecosystem": "python", "package": "certifi", "licence": "MPL-2.0", "use": "CA certificate bundle, required by httpx; used unmodified (file-level copyleft only applies to changes of its files)", "status": "approved", "approvedBy": "Prof. Mamdouh Alenezi", "approvedOn": "2026-12-12", "decision": "D-22" },
+    { "ecosystem": "python", "package": "typing-extensions", "licence": "PSF-2.0", "use": "typing back-ports, required by pydantic and FastAPI; permissive", "status": "approved", "approvedBy": "Prof. Mamdouh Alenezi", "approvedOn": "2026-12-12", "decision": "D-22" },
+    { "ecosystem": "python", "package": "numpy", "licence": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0", "use": "array maths for NER, embeddings and OCR; all parts permissive", "status": "approved", "approvedBy": "Prof. Mamdouh Alenezi", "approvedOn": "2026-12-12", "decision": "D-22" },
+    { "ecosystem": "python", "package": "pypdfium2", "licence": "BSD-3-Clause, Apache-2.0, dependency licenses", "use": "PDF page rendering for OCR; bundled PDFium libraries under permissive licences (FreeType under its FTL option)", "status": "approved", "approvedBy": "Prof. Mamdouh Alenezi", "approvedOn": "2026-12-12", "decision": "D-22" },
+    { "ecosystem": "js", "package": "tslib", "licence": "0BSD", "use": "TypeScript runtime helpers; permissive", "status": "approved", "approvedBy": "Prof. Mamdouh Alenezi", "approvedOn": "2026-12-12", "decision": "D-22" },
+    { "ecosystem": "js", "package": "postgres", "licence": "Unlicense", "use": "PostgreSQL client in core-api; public-domain dedication", "status": "approved", "approvedBy": "Prof. Mamdouh Alenezi", "approvedOn": "2026-12-12", "decision": "D-22" },
+    { "ecosystem": "js", "package": "caniuse-lite", "licence": "CC-BY-4.0", "use": "browser support data used at build time by Next.js; attribution licence for data", "status": "approved", "approvedBy": "Prof. Mamdouh Alenezi", "approvedOn": "2026-12-12", "decision": "D-22" },
+    { "ecosystem": "js", "package": "@img/sharp-libvips-linux-x64", "licence": "LGPL-3.0-or-later", "use": "optional native image library pulled in by Next.js image optimization; dynamically linked, not modified", "status": "approved", "approvedBy": "Prof. Mamdouh Alenezi", "approvedOn": "2026-12-12", "decision": "D-22" },
+    { "ecosystem": "js", "package": "isexe", "licence": "BlueOak-1.0.0", "use": "executable check helper reached only through drizzle-orm's unused optional gel peer (gel → which → isexe); OSI-approved permissive", "status": "approved", "approvedBy": "Prof. Mamdouh Alenezi", "approvedOn": "2026-12-12", "decision": "D-22" },
+    { "ecosystem": "js", "package": "@img/sharp-libvips-linuxmusl-x64", "licence": "LGPL-3.0-or-later", "use": "as above, musl build", "status": "approved", "approvedBy": "Prof. Mamdouh Alenezi", "approvedOn": "2026-12-12", "decision": "D-22" }
+  ],
+  "systemPackages": [
+    { "package": "tesseract-ocr 5.3.4, tesseract-ocr-ara/eng 1:4.1.0-2", "licence": "Apache-2.0", "use": "OCR engine and data in the AI service image" },
+    { "package": "clamav-daemon", "licence": "GPL-2.0", "use": "malware scanner run as a separate service over its socket protocol (not linked); already part of the approved architecture (ADR, CLAUDE.md §6)" }
+  ]
+}

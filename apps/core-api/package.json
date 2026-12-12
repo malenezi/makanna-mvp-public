@@ -10,13 +10,23 @@
     "lint": "eslint src test",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node dist/db/migrate.js"
+    "db:migrate": "node dist/db/migrate.js",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "audit:verify": "node dist/modules/audit/verify-cli.js",
+    "ref:import": "node dist/modules/reference-data/import-cli.js",
+    "outbox:relay": "node dist/common/outbox/relay-cli.js",
+    "cv-erasure:sweep": "node dist/modules/candidates/cv-erasure-cli.js",
+    "worker": "node dist/worker.js"
   },
   "dependencies": {
+    "@makanna/contracts": "workspace:*",
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
     "@nestjs/platform-express": "^11.0.0",
-    "drizzle-orm": "^0.38.0",
+    "bullmq": "^5.81.6",
+    "drizzle-orm": "^0.45.2",
+    "express": "^5.2.1",
+    "jose": "^6.3.1",
     "nestjs-pino": "^4.1.0",
     "pino": "^9.5.0",
     "pino-http": "^10.3.0",
@@ -26,13 +36,14 @@
   },
   "devDependencies": {
     "@makanna/config": "workspace:*",
+    "@nestjs/testing": "^11.0.0",
     "@types/express": "^5.0.0",
     "@types/node": "^22.10.0",
     "@types/supertest": "^6.0.2",
-    "@nestjs/testing": "^11.0.0",
-    "drizzle-kit": "^0.30.0",
+    "drizzle-kit": "^0.31.4",
     "supertest": "^7.0.0",
     "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "vitest": "^2.1.8",
+    "yaml": "^2.9.1"
   }
 }

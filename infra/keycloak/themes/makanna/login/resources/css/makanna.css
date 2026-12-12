@@ -1,0 +1,78 @@
+/* Direction A (doc 20): navy #0B305E, logo gradient only on the band; IBM Plex Sans Arabic, self-hosted
+   (fonts copied from packages/ui at image build). Logical properties only (CLAUDE.md §8). */
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-sans-arabic-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-sans-arabic-latin-600-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+
+:root {
+  --mk-navy: #0b305e;
+  --mk-band: linear-gradient(90deg, #043d78, #0880c0, #14b1b9);
+  --pf-v5-global--FontFamily--text: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --pf-v5-global--FontFamily--heading: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --pf-v5-global--primary-color--100: var(--mk-navy);
+  --pf-v5-global--primary-color--200: #082445;
+  --pf-v5-global--link--Color: var(--mk-navy);
+}
+body {
+  font-family: var(--pf-v5-global--FontFamily--text);
+}
+/* Light neutral page instead of the default dark photograph. */
+.login-pf body {
+  background: #eef2f7;
+}
+#kc-header-wrapper {
+  color: var(--mk-navy) !important;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 600;
+}
+.pf-v5-c-login__container::before {
+  content: '';
+  display: block;
+  block-size: 6px;
+  background: var(--mk-band);
+  margin-block-end: 1rem;
+}
+.pf-v5-c-button.pf-m-primary {
+  background-color: var(--mk-navy);
+}
+/* Phone, email and codes stay left-to-right inside right-to-left pages. */
+.mk-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.mk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 1rem;
+}
+.mk-hint {
+  color: #4a5565;
+  margin-block: 0.25rem 0.75rem;
+}

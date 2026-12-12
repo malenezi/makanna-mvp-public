@@ -1,6 +1,6 @@
 # AI evaluation plan · خطة تقييم الذكاء الاصطناعي
 
-Status: Draft v0.1 (T-00-04, MS-1), 10 Dec 2026. Requirements AI-02, AI-04, AI-10, AI-17, AI-18. Grading rules: [annotation-guidelines.md](annotation-guidelines.md).
+Status: Draft v0.1 (T-00-04, MS-1), 10 Dec 2026. Requirements AI-02, AI-04, AI-10, AI-17, AI-18. Grading rules: [annotation-guidelines.md](annotation-guidelines.md). **Implementation (12 Dec 2026, In Review):** harness `apps/ai-service/makanna_ai/evaluation/harness/`, dataset `data/synthetic/evaluation/eval-synth-v1/` (not frozen), release gate `model-registry.json`; evidence `docs/evidence/MS-3/harness-registry-injection.md`. G-A and κ (§3) are not run yet.
 
 **Contractual status (CF-13).** The RFP foresees a reference dataset graded by the Client's labelling experts. Under the standing rule of no external human participation, this plan uses a **synthetic** reference dataset graded by documented rubric rules and AI-assisted grading, with spot checks by the technical partner. CF-13 is a deferred scope deviation, not removed: the Client accepts it, defers it with a date, or reinstates expert grading at Gate 1 (doc 21 §11). Metrics measured on synthetic data **do not prove real-world matching quality**; thresholds are set with that limitation stated (risk R-04).
 

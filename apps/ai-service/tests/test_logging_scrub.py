@@ -24,3 +24,23 @@ def test_filter_rewrites_record() -> None:
     record = logging.LogRecord("t", logging.INFO, __file__, 1, "phone %s", ("0500000123",), None)
     PiiScrubFilter().filter(record)
     assert record.getMessage() == "phone [phone]"
+
+
+def test_positional_arguments_keep_their_shape_for_access_formatters() -> None:
+    import logging
+
+    from uvicorn.logging import AccessFormatter
+
+    record = logging.LogRecord(
+        "uvicorn.access",
+        logging.INFO,
+        __file__,
+        1,
+        '%s - "%s %s HTTP/%s" %d',
+        ("127.0.0.1:1", "GET", "/v1/jobs?mail=sara@makanna.test", "1.1", 200),
+        None,
+    )
+    PiiScrubFilter().filter(record)
+    line = AccessFormatter("%(message)s", use_colors=False).format(record)
+    assert "sara@makanna.test" not in line
+    assert "GET" in line and "200" in line

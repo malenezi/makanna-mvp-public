@@ -1,0 +1,52 @@
+{
+  "rules_only": {
+    "set": "ner-masking-synthetic-v1",
+    "seed": 20261212,
+    "recognizer": "none (rules only)",
+    "by_lang": {
+      "ar": {
+        "named_cases": 60,
+        "name_recall": 0.0,
+        "name_partial": 0.0,
+        "skill_preservation": 1.0,
+        "negative_cases": 20,
+        "false_person_rate": 0.0,
+        "negatives_with_location_masked": 0
+      },
+      "en": {
+        "named_cases": 60,
+        "name_recall": 0.0,
+        "name_partial": 0.033,
+        "skill_preservation": 1.0,
+        "negative_cases": 20,
+        "false_person_rate": 0.0,
+        "negatives_with_location_masked": 0
+      }
+    }
+  },
+  "rules_plus_ner": {
+    "set": "ner-masking-synthetic-v1",
+    "seed": 20261212,
+    "recognizer": "CAMeL-Lab/bert-base-arabic-camelbert-msa-ner@54e2905e7c75+dslim/bert-base-NER@d1a3e8f13f8c",
+    "by_lang": {
+      "ar": {
+        "named_cases": 60,
+        "name_recall": 0.983,
+        "name_partial": 0.0,
+        "skill_preservation": 1.0,
+        "negative_cases": 20,
+        "false_person_rate": 0.0,
+        "negatives_with_location_masked": 0
+      },
+      "en": {
+        "named_cases": 60,
+        "name_recall": 1.0,
+        "name_partial": 0.0,
+        "skill_preservation": 1.0,
+        "negative_cases": 20,
+        "false_person_rate": 0.0,
+        "negatives_with_location_masked": 0
+      }
+    }
+  }
+}

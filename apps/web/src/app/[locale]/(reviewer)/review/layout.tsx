@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
-import { RoleShell } from '../../../../shell/RoleShell';
+import { ExperienceLayout } from '../../../../shell/ExperienceLayout';
+
+export const dynamic = 'force-dynamic';
 
 export default function Layout({ children }: { children: ReactNode }): ReactNode {
-  return <RoleShell experience="reviewer">{children}</RoleShell>;
+  return <ExperienceLayout experience="reviewer">{children}</ExperienceLayout>;
 }

@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-12T12:08:50Z",
+  "host": {
+    "cpus": 4
+  },
+  "limits": {
+    "timeout_s": 30.0,
+    "memory_mb": 1024,
+    "cpu_s": 20,
+    "max_parallel": 4,
+    "queue_wait_s": 60.0
+  },
+  "files": 200,
+  "jobThreads": 32,
+  "wallSeconds": 14.11,
+  "throughputPerMinute": 850.4,
+  "secondsPerFile": {
+    "p50": 0.2925,
+    "p95": 13.37,
+    "max": 14.028
+  },
+  "workers": {
+    "peakObservedProcesses": 4,
+    "peakGauge": 4,
+    "peakRssMbTotal": 164.1,
+    "boundMb": 4096
+  },
+  "outcomes": {
+    "ACTIVE_CONTENT": 8,
+    "ARCHIVE_LIMITS": 8,
+    "CORRUPTED": 8,
+    "MACROS": 8,
+    "TOO_LARGE": 8,
+    "extracted": 160
+  },
+  "mismatches": [],
+  "scanner": "eicar-only-dev (development stand-in; scan not measured)",
+  "evidenceLevel": "local run, not CI, not staging",
+  "limitTrips": {
+    "memory": {
+      "RESOURCE_LIMIT": 60,
+      "leftoverWorkers": 0
+    },
+    "time": {
+      "TIMEOUT": 60,
+      "leftoverWorkers": 0
+    }
+  }
+}

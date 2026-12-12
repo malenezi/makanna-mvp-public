@@ -1,0 +1,9 @@
+-- Reverts 0015.
+DROP INDEX core.cv_documents_processing;
+ALTER TABLE core.cv_documents
+  DROP COLUMN processing_job_id,
+  DROP COLUMN processing_attempts,
+  DROP COLUMN processing_error,
+  DROP COLUMN extraction_quality,
+  DROP COLUMN extraction_provenance,
+  DROP COLUMN processed_at;

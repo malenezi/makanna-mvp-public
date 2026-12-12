@@ -6,8 +6,8 @@ MAKANNA is a privately run Saudi initiative (منصة سعودية خاصة ذا
 
 | | |
 |---|---|
-| **Stage** | MVP build, milestone MS-1 of 12 (discovery, decisions and Gate 1 evidence) |
-| **Status** | Foundation (MS-0) approved · MS-1 open pending Client scope approval and Gate 1 · [current status](docs/14_PROJECT_STATUS.md) |
+| **Stage** | MVP build: MS-2 and MS-3 implemented (12 Dec 2026), not yet accepted; CI verification outstanding |
+| **Status** | Foundation (MS-0) approved · MS-1 open pending Client scope approval and Gate 1 · MS-2 and MS-3 implemented with local evidence, not accepted · [current status](docs/14_PROJECT_STATUS.md) |
 | **Start here** | [Documentation index](docs/README.md) · [Reading paths](#reading-paths) · [What is built](#what-is-built-so-far) |
 
 > **Public copy.** This repository is the public, sanitized copy of MAKANNA's working repository, kept for sharing progress. A few commercial and legal documents are replaced by short notes: see [PUBLIC_COPY.md](PUBLIC_COPY.md) and the [repository policy](docs/governance/REPOSITORY_POLICY.md).
@@ -79,9 +79,12 @@ flowchart TB
 | Clickable prototype of six journeys, Arabic and English, desktop and mobile | Built; reviewed in validation round R1 | [Usability report](docs/ux/usability-report.md) |
 | Core API and AI service skeletons: health, error format, PII-scrubbed logs, migrations, synthetic data generator | Built | [MS-0 evidence](docs/evidence/MS-0/README.md) |
 | Preliminary model benchmark on synthetic data | In review | [Benchmark report](docs/ai/model-benchmark-report.md) |
-| Matching, review workflow, pipeline, privacy services | Planned, MS-2 to MS-8 | [Implementation plan](docs/21_IMPLEMENTATION_PLAN.md) |
+| Identity and access (Keycloak, OTP, admin TOTP), tenant isolation (RLS), hash-chained audit, invitations, consents, establishments, vacancy file, seeker profile with CV (MS-2) | Implemented; local evidence, CI verification outstanding; not accepted | [MS-2 acceptance matrix](docs/evidence/MS-2/acceptance-matrix.md) |
+| AI pipeline: ClamAV scanning, Arabic and English OCR, masking with NER, skill and vacancy extraction, local embeddings, deterministic matcher, grounded explanations, evaluation harness (MS-3) | Implemented; local evidence, CI verification outstanding; not accepted | [MS-3 acceptance matrix](docs/evidence/MS-3/acceptance-matrix.md) |
+| Portable staging with signed releases, smoke tests and rollback; admin read-only ranked list | Implemented; demonstrated locally | [Closure report](docs/evidence/closure/ms2-ms3-closure-report.md) |
+| Review workflow, pipeline, privacy requests, reporting | Planned, MS-4 to MS-8 | [Implementation plan](docs/21_IMPLEMENTATION_PLAN.md) |
 
-**Known limitations.** All validation so far is simulated or automated; real-user testing, expert dataset grading and human acceptance testing are deferred scope items awaiting Client acceptance (CF-12, CF-13, CF-14). One severity-2 usability finding (F-03) is open and tracked to MS-4. No cloud environment exists yet; hosting is chosen after contracting.
+**Known limitations.** All validation so far is simulated or automated; real-user testing, expert dataset grading and human acceptance testing are deferred scope items awaiting Client acceptance (CF-12, CF-13, CF-14). One severity-2 usability finding (F-03) is open and tracked to MS-4. No cloud environment exists yet; hosting is chosen after contracting. Work merged since 11 Dec 2026 has been checked locally only: GitHub Actions CI and CodeQL have not run on it yet.
 
 ## Reading paths
 

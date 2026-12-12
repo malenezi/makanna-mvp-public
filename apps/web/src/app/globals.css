@@ -255,3 +255,86 @@ body {
     flex-wrap: wrap;
   }
 }
+
+/* SH-05 invitation facts */
+.mk-facts {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 1.5rem 0;
+  max-inline-size: 32rem;
+}
+.mk-facts > div {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding-block-end: 0.75rem;
+  border-block-end: 1px solid var(--mk-border);
+}
+.mk-facts dt {
+  color: var(--mk-muted);
+}
+.mk-facts dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--mk-navy);
+}
+.mk-actions form {
+  margin: 0;
+}
+.mk-idle {
+  position: fixed;
+  inset-block-end: 1rem;
+  inset-inline: 1rem;
+  z-index: 50;
+  max-inline-size: 32rem;
+  margin-inline: auto;
+}
+
+/* ---- Increment 2 product screens (vacancy file, seeker profile, privacy) ---- */
+.mk-section__head {
+  justify-self: stretch;
+  flex-wrap: wrap;
+}
+.mk-section > .mk-proto-list,
+.mk-section > form,
+.mk-section > .mk-facts,
+.mk-section > .mk-table-wrap,
+.mk-section > .mk-alert,
+.mk-section > .mk-details,
+.mk-section > .mk-confirm {
+  justify-self: stretch;
+}
+.mk-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+.mk-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+.mk-select {
+  appearance: auto;
+}
+.mk-details > summary {
+  cursor: pointer;
+  color: var(--mk-navy);
+  font-weight: 600;
+  padding-block: 0.5rem;
+}
+.mk-confirm {
+  border-color: var(--mk-border-strong, var(--mk-border));
+  margin-block-start: 0.5rem;
+}
+.mk-stepper__step[data-state='done'] .mk-stepper__num {
+  background: var(--mk-teal-700);
+  color: #fff;
+}
+a.mk-chip[aria-current='page'] {
+  background: var(--mk-navy);
+  color: #fff;
+}

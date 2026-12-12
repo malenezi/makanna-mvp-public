@@ -1,0 +1,12 @@
+[1/10] e2e-journeys/idle.spec.ts:26:1 › the page warns before the end and moves to «انتهت جلستك» when idle
+[2/10] e2e-journeys/idle.spec.ts:35:1 › the server refuses an idle session even without the page script
+[3/10] e2e-journeys/increment1.spec.ts:38:1 › a seeker opens the invitation, signs in with an SMS code, accepts and lands in the seeker experience (ar)
+[4/10] e2e-journeys/increment1.spec.ts:99:1 › a forwarded link cannot be used by someone else; the invited HR officer accepts and lands in the employer experience (en)
+[5/10] e2e-journeys/increment1.spec.ts:151:1 › without a session every experience redirects to sign-in, keeping the destination
+[6/10] e2e-journeys/increment1.spec.ts:163:1 › an administrator signs in with code and TOTP, lands on the read-only ranked lists and is not routed into user experiences (ar)
+[7/10] e2e-journeys/increment1.spec.ts:181:1 › invalid invitation links show the explanation state (ar)
+[8/10] e2e-journeys/increment2.spec.ts:46:1 › J-SK-1 and J-SK-4: a seeker decides each consent, builds a profile with a CV and confirmed skills, then withdraws matching (ar, en)
+[9/10] e2e-journeys/increment2.spec.ts:178:1 › J-EM-1 and J-EM-2: a delegate registers the establishment, prepares a vacancy file, publishes after activation, edits, pauses and closes it (ar, en)
+[10/10] e2e-journeys/increment3.spec.ts:104:1 › an administrator reads a vacancy ranked list, audited, without candidate identities (ar, en)
+  2 skipped
+  8 passed (2.1m)

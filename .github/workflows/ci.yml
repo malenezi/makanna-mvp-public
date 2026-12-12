@@ -1,8 +1,14 @@
 name: CI
+# D-24 (12 Dec 2026): one run per commit to validate. Every pull request, to any base branch, gets the
+# full run on its merge result; every push to `main` and `develop` (merges and any direct change) gets
+# the full run on the resulting commit. Feature-branch pushes without a pull request no longer run
+# twice; start one by hand with "Run workflow" (workflow_dispatch) when needed. No job is skipped by
+# condition: each trigger runs the same jobs.
 on:
   pull_request:
   push:
-    branches: ['**'] # every branch is checked, even before a PR exists
+    branches: [main, develop]
+  workflow_dispatch:
 permissions:
   contents: read
   pull-requests: read # gitleaks lists PR commits
@@ -21,6 +27,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint:root
       - run: pnpm deps:check
+      - name: Licences of production dependencies (docs/governance/licence-exceptions.json)
+        run: node scripts/check-licences.mjs licences-js.json
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
@@ -65,11 +73,34 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v7
-      - run: uv sync --frozen
+      - run: uv sync --frozen --extra ner --extra embeddings --extra ocr
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy
+      - name: Licences of product dependencies (docs/governance/licence-exceptions.json)
+        run: uv run python scripts/check_licences.py licences-python.json
+      - name: Real ClamAV engine with test signatures (infra/clamav) and Tesseract OCR
+        working-directory: .
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q clamav-daemon \
+            tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng
+          python3 -I infra/clamav/make-test-signatures.py /tmp/makanna-clamav/db
+          clamd -c infra/clamav/clamd-test.conf &
+          for i in $(seq 1 30); do
+            printf 'zPING\0' | timeout 2 nc 127.0.0.1 3310 | grep -q PONG && exit 0; sleep 2
+          done
+          echo "clamd did not start"; exit 1
       - run: uv run pytest -q
+        env: { MAKANNA_TEST_CLAMD_PORT: '3310' }
+      - name: Release gate (T-05-11) - a changed model, config or template needs a recorded evaluation
+        run: uv run python -m makanna_ai.evaluation.registry check
+      - name: Evaluation harness on the development split (T-05-10, stand-in embedder, trend only)
+        run: |
+          uv run python -m makanna_ai.evaluation.harness.run --split dev --skills extracted --out eval-out
+          uv run python -m makanna_ai.evaluation.harness.run --split dev --skills confirmed --out eval-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: evaluation-dev, path: apps/ai-service/eval-out, retention-days: 30 }
   integration:
     name: Integration (Postgres 16 + pgvector)
     runs-on: ubuntu-latest
@@ -80,8 +111,14 @@ jobs:
         ports: ['5432:5432']
         options: >-
           --health-cmd "pg_isready -U ci" --health-interval 5s --health-retries 20
+      valkey:
+        image: valkey/valkey:8-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "valkey-cli ping" --health-interval 5s --health-retries 20
     env:
       DATABASE_URL: postgres://ci:ci-only-not-secret@localhost:5432/makanna
+      VALKEY_URL: redis://localhost:6379
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v6
@@ -90,11 +127,114 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @makanna/core-api build
       - run: pnpm --filter @makanna/core-api db:migrate
+      - name: Integration tests (audit, tenancy, invitations, outbox, idempotency, reference data)
+        run: pnpm --filter @makanna/core-api test:integration
+      - name: Audit chain verifies and anchors
+        run: pnpm --filter @makanna/core-api audit:verify
+        env: { AUDIT_ANCHOR_DIR: '${{ runner.temp }}/audit-anchors' }
       - name: Audit table is append-only for the app role
         run: |
           psql "$DATABASE_URL" -tA -c "SELECT has_table_privilege('app_audit_writer','audit.events','UPDATE') OR has_table_privilege('app_rw','audit.events','UPDATE') OR has_table_privilege('app_rw','audit.events','INSERT')" | grep -qx f
           psql "$DATABASE_URL" -tA -c "SELECT has_table_privilege('app_audit_writer','audit.events','INSERT')" | grep -qx t
           psql "$DATABASE_URL" -tA -c "SELECT extname FROM pg_extension WHERE extname='vector'" | grep -qx vector
+  keycloak:
+    name: Sign-in and increment journeys (Keycloak, core API, web; ar/en)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env: { POSTGRES_DB: makanna, POSTGRES_USER: ci, POSTGRES_PASSWORD: ci-only-not-secret }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ci" --health-interval 5s --health-retries 20
+    env:
+      DATABASE_URL: postgres://ci:ci-only-not-secret@localhost:5432/makanna
+      DEV_OUTBOX_DIR: /tmp/dev-outbox
+      CORE_API_URL: http://localhost:3001
+      NEXT_TELEMETRY_DISABLED: '1'
+      TURBO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: maven }
+      - name: OTP rule tests (time travel)
+        run: mvn -B -q -f infra/keycloak/otp-spi/pom.xml test
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Build core API and web
+        run: pnpm turbo run build --filter=@makanna/core-api --filter=@makanna/web
+      - name: Build Keycloak image
+        run: docker build -f infra/docker/keycloak.Dockerfile -t makanna-keycloak:ci .
+      - name: Start Keycloak with the realm
+        run: |
+          KC_PASS="$(openssl rand -hex 16)"
+          echo "::add-mask::$KC_PASS"
+          echo "KC_ADMIN_PASSWORD=$KC_PASS" >> "$GITHUB_ENV"
+          docker run -d --name kc --add-host=host.docker.internal:host-gateway -p 8080:8080 \
+            -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD="$KC_PASS" \
+            -e MAKANNA_OTP_SENDER=http -e MAKANNA_OTP_HTTP_URL=http://host.docker.internal:8099/codes \
+            makanna-keycloak:ci start-dev --import-realm
+          for i in $(seq 1 90); do curl -sf localhost:8080/realms/makanna/.well-known/openid-configuration >/dev/null && exit 0; sleep 2; done
+          docker logs kc | tail -50; exit 1
+      - name: Database, app role and per-run secrets
+        run: |
+          pnpm --filter @makanna/core-api db:migrate
+          pnpm --filter @makanna/core-api ref:import ../../data/reference/dev-sample-v0/taxonomy.json
+          APP_PW="$(openssl rand -hex 16)"; echo "::add-mask::$APP_PW"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE makanna_app LOGIN PASSWORD '$APP_PW'; GRANT app_rw, app_audit_writer TO makanna_app;"
+          echo "APP_DATABASE_URL=postgres://makanna_app:$APP_PW@localhost:5432/makanna" >> "$GITHUB_ENV"
+          SESSION="$(openssl rand -hex 32)"; echo "::add-mask::$SESSION"; echo "SESSION_SECRET=$SESSION" >> "$GITHUB_ENV"
+          AT=$(curl -sf -d grant_type=password -d client_id=admin-cli -d username=admin --data-urlencode "password=$KC_ADMIN_PASSWORD" \
+            localhost:8080/realms/master/protocol/openid-connect/token | jq -r .access_token)
+          CID=$(curl -sf -H "Authorization: Bearer $AT" "localhost:8080/admin/realms/makanna/clients?clientId=makanna-core" | jq -r '.[0].id')
+          CS=$(curl -sf -H "Authorization: Bearer $AT" "localhost:8080/admin/realms/makanna/clients/$CID/client-secret" | jq -r .value)
+          echo "::add-mask::$CS"; echo "KEYCLOAK_CLIENT_SECRET=$CS" >> "$GITHUB_ENV"
+          mkdir -p "$DEV_OUTBOX_DIR"
+      - name: Start the core API (app role, row-level security applies)
+        run: |
+          cd apps/core-api
+          DATABASE_URL="$APP_DATABASE_URL" PORT=3001 WEB_BASE_URL=http://localhost:3000 nohup node dist/main.js > /tmp/core-api.log 2>&1 &
+          for i in $(seq 1 30); do curl -s -o /dev/null localhost:3001/api/v1/me && exit 0; sleep 1; done; cat /tmp/core-api.log; exit 1
+      - name: Sign-in end-to-end (synthetic accounts)
+        run: node --test infra/keycloak/e2e/otp-flow.test.mjs
+      - run: pnpm --filter @makanna/web exec playwright install --with-deps chromium
+      - name: Increment journeys in the browser (ar/en, axe)
+        run: |
+          cd apps/web
+          nohup pnpm exec next start -p 3000 > /tmp/web.log 2>&1 &
+          for i in $(seq 1 30); do curl -s -o /dev/null localhost:3000/ar && break; sleep 1; done
+          pnpm exec playwright test -c playwright.journeys.config.ts
+          pkill -f "next start" || true
+      - name: Idle timeout journeys (6-second timeout)
+        run: |
+          cd apps/web
+          pkill -f "next start" || true; sleep 1
+          SESSION_IDLE_MINUTES=0.1 nohup pnpm exec next start -p 3000 > /tmp/web-idle.log 2>&1 &
+          for i in $(seq 1 30); do curl -s -o /dev/null localhost:3000/ar && break; sleep 1; done
+          JOURNEY_IDLE=1 pnpm exec playwright test -c playwright.journeys.config.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: increment-journeys, path: apps/web/test-results, retention-days: 14 }
+      - name: Logs on failure
+        if: failure()
+        run: |
+          docker logs kc 2>&1 | tail -150
+          tail -80 /tmp/core-api.log /tmp/web.log /tmp/web-idle.log || true
+  iac:
+    name: Infrastructure as code and staging scripts (no provisioning)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: opentofu/setup-opentofu@v1
+        with: { tofu_version: 1.9.1, tofu_wrapper: false }
+      - name: OpenTofu format, validate, contract tests, Compose agreement
+        run: infra/tofu/check.sh
+      - name: Staging scripts parse and pass ShellCheck
+        run: |
+          for f in infra/staging/*.sh infra/tofu/check.sh; do bash -n "$f"; done
+          shellcheck -S warning infra/staging/*.sh infra/tofu/check.sh
   security:
     name: Secrets, SBOM, licences
     runs-on: ubuntu-latest

@@ -5,11 +5,15 @@ info:
   description: Contract-first (ADR-007). Synthetic examples only.
 servers:
   - url: http://localhost:3001
+security:
+  - bearer: []
 paths:
   /health/live:
     get:
       operationId: live
       summary: Liveness probe
+      security: []
+      x-permission: public
       responses:
         '200':
           description: Service is alive
@@ -21,8 +25,3179 @@ paths:
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problem' }
+  /health/ready:
+    get:
+      operationId: ready
+      summary: Readiness probe
+      security: []
+      x-permission: public
+      responses:
+        '200':
+          description: Service is ready
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/me:
+    get:
+      operationId: getMe
+      summary: The caller's identity, roles and establishment
+      x-permission: self.read
+      responses:
+        '200':
+          description: Caller
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/establishments:
+    get:
+      operationId: listEstablishments
+      summary: Establishments with status, pending first (AD-02)
+      x-permission: establishment.list
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/EstablishmentStatus' }
+      responses:
+        '200':
+          description: Establishments
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Establishment' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createEstablishment
+      summary: Create an establishment in draft, before inviting its delegate (J-EM-1 step 1)
+      x-permission: establishment.create
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nameAr]
+              properties:
+                nameAr: { type: string, maxLength: 200 }
+                nameEn: { type: [string, 'null'], maxLength: 200 }
+      responses:
+        '201':
+          description: Draft establishment
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Establishment' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/establishments/settings:
+    get:
+      operationId: getEstablishmentSettings
+      summary: Registration options (size-band codes are provisional configuration)
+      x-permission: establishment.read
+      responses:
+        '200':
+          description: Options
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sizeBands]
+                properties:
+                  sizeBands: { type: array, items: { type: string } }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/establishments/{id}:
+    get:
+      operationId: getEstablishment
+      summary: Read an establishment visible to the caller
+      description: Returns 404 for an establishment in another tenant or a malformed id (never 403).
+      x-permission: establishment.read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Establishment
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Establishment' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        default: { $ref: '#/components/responses/Problem' }
+    patch:
+      operationId: updateEstablishment
+      summary: Complete or edit the own establishment's registration data (EM-01, EM-13)
+      description: Format checks only; the commercial registration number is never verified. Not allowed while suspended (409).
+      x-permission: establishment.update
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegistrationPatch' }
+      responses:
+        '200':
+          description: Establishment
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Establishment' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/establishments/{id}/submit:
+    post:
+      operationId: submitEstablishment
+      summary: Submit the own establishment for activation (requires every EM-01 field)
+      description: Follows the establishment transition table; any other move is 409 CONFLICT. Audited and announced on the outbox.
+      x-permission: establishment.submit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Establishment after the transition
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Establishment' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/establishments/{id}/activate:
+    post:
+      operationId: activateEstablishment
+      summary: Activate a pending establishment (C1.7); only active establishments publish (BR-06)
+      description: Follows the establishment transition table; any other move is 409 CONFLICT. Audited and announced on the outbox.
+      x-permission: establishment.decide
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Establishment after the transition
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Establishment' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/establishments/{id}/reject:
+    post:
+      operationId: rejectEstablishment
+      summary: Reject a pending establishment with a reason the delegate sees
+      description: Follows the establishment transition table; any other move is 409 CONFLICT. Audited and announced on the outbox.
+      x-permission: establishment.decide
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StatusReason' }
+      responses:
+        '200':
+          description: Establishment after the transition
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Establishment' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/establishments/{id}/suspend:
+    post:
+      operationId: suspendEstablishment
+      summary: Suspend an active establishment with a reason
+      description: Follows the establishment transition table; any other move is 409 CONFLICT. Audited and announced on the outbox.
+      x-permission: establishment.decide
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StatusReason' }
+      responses:
+        '200':
+          description: Establishment after the transition
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Establishment' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/establishments/{id}/reinstate:
+    post:
+      operationId: reinstateEstablishment
+      summary: Reinstate a suspended establishment
+      description: Follows the establishment transition table; any other move is 409 CONFLICT. Audited and announced on the outbox.
+      x-permission: establishment.decide
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Establishment after the transition
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Establishment' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/vacancies:
+    get:
+      operationId: listVacancies
+      summary: Vacancies of the own establishment (EM-04); HR officers see assigned vacancies unless the scope is all
+      x-permission: vacancy.read
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/VacancyStatus' }
+      responses:
+        '200':
+          description: Vacancies
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/VacancySummary' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createVacancy
+      summary: Create a vacancy in draft (EM-05)
+      x-permission: vacancy.create
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/VacancyPatch'
+                - required: [title]
+      responses:
+        '201':
+          description: Vacancy file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VacancyFile' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/vacancies/settings:
+    get:
+      operationId: getVacancySettings
+      summary: Editor options (provisional lists until the Client confirms them)
+      x-permission: vacancy.read
+      responses:
+        '200':
+          description: Options
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VacancySettings' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/vacancies/{id}:
+    get:
+      operationId: getVacancy
+      summary: The vacancy file (EM-07 overview) with classification card, skills, readiness and timeline
+      x-permission: vacancy.read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Vacancy file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VacancyFile' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+    patch:
+      operationId: updateVacancy
+      summary: Edit vacancy fields (EM-05 autosave); changing title or description withdraws the confirmation
+      x-permission: vacancy.update
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VacancyPatch' }
+      responses:
+        '200':
+          description: Vacancy file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VacancyFile' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/vacancies/{id}/classification:
+    put:
+      operationId: classifyVacancy
+      summary: Choose the occupation; the job family follows (C3.6). Withdraws an earlier confirmation
+      description: The occupation is never derived from the establishment activity (TR §27).
+      x-permission: vacancy.update
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VacancyClassificationInput' }
+      responses:
+        '200':
+          description: Vacancy file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VacancyFile' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/vacancies/{id}/skills:
+    put:
+      operationId: setVacancySkills
+      summary: Replace the skills with importance and provenance (EM-06). Withdraws an earlier confirmation
+      x-permission: vacancy.update
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VacancySkillsInput' }
+      responses:
+        '200':
+          description: Vacancy file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VacancyFile' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/vacancies/{id}/extraction:
+    get:
+      operationId: getVacancyExtraction
+      summary: Skill and occupation suggestions read from the title and description (T-05-06, C3.5, C3.6)
+      description: >-
+        Suggestions only: the employer adds skills (source extracted keeps the suggestion's evidence) and chooses
+        the occupation through the existing commands. outdated is true when the title or description changed after
+        the request; such suggestions cannot be saved as extracted.
+      x-permission: vacancy.read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Extraction state and suggestions
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VacancyExtraction' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: requestVacancyExtraction
+      summary: Ask for suggestions from the current title and description; supersedes an open request
+      x-permission: vacancy.update
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '202':
+          description: Requested (or the open request for the same text)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [jobId, status, repeated]
+                properties:
+                  jobId: { type: string, format: uuid }
+                  status: { type: string, enum: [requested] }
+                  repeated: { type: boolean }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/vacancies/{id}/matching:
+    get:
+      operationId: getVacancyMatchingStatus
+      summary: Whether matching ran for this vacancy and waits for review (C4.1, BR-01)
+      description: Status only. No count, score or candidate data reaches the employer before a reviewer approves (BR-01). 404 for a vacancy outside the caller's establishment.
+      x-permission: vacancy.read
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Matching status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, updatedAt]
+                properties:
+                  status: { type: string, enum: [not_run, running, awaiting_review, failed] }
+                  updatedAt: { type: [string, 'null'], format: date-time }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/vacancies/{id}/confirm:
+    post:
+      operationId: confirmVacancy
+      summary: Confirm classification and skills (C3.5); needs an occupation and at least one required skill
+      x-permission: vacancy.update
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Vacancy file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VacancyFile' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/vacancies/{id}/publish:
+    post:
+      operationId: publishVacancy
+      summary: Publish; only for an active establishment and a confirmed vacancy (BR-06, C3.2, C3.5); emits vacancy.ready_for_matching
+      x-permission: vacancy.publish
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Vacancy file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VacancyFile' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/vacancies/{id}/pause:
+    post:
+      operationId: pauseVacancy
+      summary: Pause a published vacancy (matching stops)
+      x-permission: vacancy.publish
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Vacancy file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VacancyFile' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/vacancies/{id}/resume:
+    post:
+      operationId: resumeVacancy
+      summary: Resume a paused vacancy (same guard as publishing)
+      x-permission: vacancy.publish
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Vacancy file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VacancyFile' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/vacancies/{id}/close:
+    post:
+      operationId: closeVacancy
+      summary: Close a published or paused vacancy with a reason
+      x-permission: vacancy.publish
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StatusReason' }
+      responses:
+        '200':
+          description: Vacancy file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VacancyFile' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/me/consents:
+    get:
+      operationId: getMyConsents
+      summary: Every active purpose with its current bilingual text and the caller's state (SK-01, SK-12)
+      x-permission: consent.self
+      responses:
+        '200':
+          description: Consents
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MyConsents' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: decideMyConsents
+      summary: Grant or decline purposes (BR-05); the version must be the current text, so what was shown is stored
+      description: Declining a granted purpose is a withdrawal. Unchanged decisions record nothing.
+      x-permission: consent.self
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decisions]
+              properties:
+                decisions:
+                  type: array
+                  minItems: 1
+                  maxItems: 20
+                  items:
+                    type: object
+                    required: [purpose, version, granted]
+                    properties:
+                      purpose: { type: string }
+                      version: { type: integer, minimum: 1 }
+                      granted: { type: boolean }
+      responses:
+        '200':
+          description: Consents after the decisions
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MyConsents' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/me/consents/history:
+    get:
+      operationId: getMyConsentHistory
+      summary: The caller's dated consent trail, newest first (J-SK-4)
+      x-permission: consent.self
+      responses:
+        '200':
+          description: Records
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [purpose, version, action, occurredAt, effectiveBy]
+                      properties:
+                        purpose: { type: string }
+                        version: { type: integer }
+                        action: { type: string, enum: [granted, declined, withdrawn] }
+                        occurredAt: { type: string, format: date-time }
+                        effectiveBy: { type: [string, 'null'], format: date-time }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/me/consents/{purpose}/withdraw:
+    post:
+      operationId: withdrawMyConsent
+      summary: Withdraw a granted purpose; use stops within 24 hours (C7.2). Effects on open nominations follow OD-27 (open)
+      x-permission: consent.self
+      parameters:
+        - name: purpose
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z][a-z_]{1,40}$' }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Consents after the withdrawal
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MyConsents' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/admin/consent-purposes:
+    get:
+      operationId: listConsentPurposes
+      summary: Consent purposes with every text version (AD-08)
+      x-permission: consent.purpose.manage
+      responses:
+        '200':
+          description: Purposes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { type: object } }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/admin/consent-purposes/{purpose}/versions:
+    post:
+      operationId: publishConsentPurposeVersion
+      summary: Publish a new text version with a reason; earlier grants keep the version they saw (AD-08)
+      x-permission: consent.purpose.manage
+      parameters:
+        - name: purpose
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z][a-z_]{1,40}$' }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsentPurposeTextInput' }
+      responses:
+        '201':
+          description: New version
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [purpose, version]
+                properties:
+                  purpose: { type: string }
+                  version: { type: integer }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/me/profile/settings:
+    get:
+      operationId: getMyProfileSettings
+      summary: Lists the profile form offers (contract types, qualification and language levels; provisional configuration)
+      x-permission: profile.self
+      responses:
+        '200':
+          description: Settings
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [contractTypes, qualificationLevels, languageLevels]
+                properties:
+                  contractTypes: { type: array, items: { type: string } }
+                  qualificationLevels: { type: array, items: { type: string } }
+                  languageLevels: { type: array, items: { type: string } }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/me/profile:
+    get:
+      operationId: getMyProfile
+      summary: The seeker's own profile, skills and match readiness (SK-02, SK-03, SK-05)
+      x-permission: profile.self
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CandidateProfile' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+    patch:
+      operationId: updateMyProfile
+      summary: Edit contact and preferences (SK-03 autosave); name and email are encrypted at rest
+      x-permission: profile.self
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProfilePatch' }
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CandidateProfile' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/me/profile/experiences:
+    post:
+      operationId: addMyExperience
+      summary: Add an experience
+      x-permission: profile.self
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExperienceInput' }
+      responses:
+        '201':
+          description: Profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CandidateProfile' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/me/profile/experiences/{id}:
+    put:
+      operationId: updateMyExperience
+      summary: Replace an experience
+      x-permission: profile.self
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExperienceInput' }
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CandidateProfile' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+    delete:
+      operationId: removeMyExperience
+      summary: Remove an experience
+      x-permission: profile.self
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CandidateProfile' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/me/profile/qualifications:
+    post:
+      operationId: addMyQualification
+      summary: Add a qualification
+      x-permission: profile.self
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/QualificationInput' }
+      responses:
+        '201':
+          description: Profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CandidateProfile' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/me/profile/qualifications/{id}:
+    delete:
+      operationId: removeMyQualification
+      summary: Remove a qualification
+      x-permission: profile.self
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CandidateProfile' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/me/skills:
+    put:
+      operationId: setMySkills
+      summary: Set the skill list; existing skills keep their provenance, new ones are self_added; withdraws the confirmation
+      x-permission: profile.self
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SkillCodesInput' }
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CandidateProfile' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/me/skills/confirm:
+    post:
+      operationId: confirmMySkills
+      summary: Confirm skills (J-SK-1 step 8); emits candidate.skills_changed
+      x-permission: profile.self
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CandidateProfile' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/me/cv:
+    get:
+      operationId: listMyCvDocuments
+      summary: The seeker's CV documents and the current one (SK-04)
+      x-permission: cv.self
+      responses:
+        '200':
+          description: Documents
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [current, items]
+                properties:
+                  current:
+                    oneOf:
+                      - $ref: '#/components/schemas/CvDocument'
+                      - type: 'null'
+                  items: { type: array, items: { $ref: '#/components/schemas/CvDocument' } }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/me/cv/uploads:
+    post:
+      operationId: requestCvUpload
+      summary: Presigned upload into quarantine for a PDF or DOCX up to 5 MB (ADR-015); needs the cv_processing consent
+      description: 403 CONSENT_REQUIRED without the consent (BR-05). The file name is checked against the type and never stored.
+      x-permission: cv.self
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fileName, contentType, size]
+              properties:
+                fileName: { type: string, maxLength: 255 }
+                contentType:
+                  {
+                    type: string,
+                    enum:
+                      [
+                        application/pdf,
+                        application/vnd.openxmlformats-officedocument.wordprocessingml.document,
+                      ],
+                  }
+                size: { type: integer, minimum: 1, maximum: 5242880 }
+      responses:
+        '201':
+          description: Document awaiting upload and the presigned PUT
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [document, upload]
+                properties:
+                  document: { $ref: '#/components/schemas/CvDocument' }
+                  upload:
+                    type: object
+                    required: [url, method, headers, expiresAt]
+                    properties:
+                      url: { type: string }
+                      method: { type: string, enum: [PUT] }
+                      headers: { type: object, additionalProperties: { type: string } }
+                      expiresAt: { type: string, format: date-time }
+        '400': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/me/cv/{id}/complete:
+    post:
+      operationId: completeCvUpload
+      summary: Verify the uploaded file (size, first bytes) and hand it to the malware scan; a mismatch rejects it
+      x-permission: cv.self
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Document (scan_pending or rejected)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CvDocument' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/me/cv/{id}:
+    delete:
+      operationId: deleteMyCvDocument
+      summary: Delete a CV document; the stored file is removed at once
+      x-permission: cv.self
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deleted: { type: boolean }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/me/cv/skill-suggestions:
+    get:
+      operationId: listMyCvSkillSuggestions
+      summary: Skills suggested from the current parsed CV, with evidence spans, confidence, flags and limitations (T-05-05)
+      description: >-
+        Suggestions only: nothing here is a fact about the seeker. Each item says whether the skill is stated or
+        inferred, carries a rule-based confidence, review flags and the masked context of each evidence span.
+        Needs the cv_processing consent (403 CONSENT_REQUIRED). Empty when there is no parsed CV.
+      x-permission: cv.self
+      responses:
+        '200':
+          description: Suggestions
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CvSkillSuggestions' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/me/cv/skill-suggestions/{skill}/accept:
+    post:
+      operationId: acceptMyCvSkillSuggestion
+      summary: Add a suggested skill to the seeker's list as extracted; withdraws the skill-list confirmation
+      x-permission: cv.self
+      parameters:
+        - name: skill
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z][a-z0-9_.-]{0,59}$' }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Decision recorded
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CvSkillDecision' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/me/cv/skill-suggestions/{skill}/dismiss:
+    post:
+      operationId: dismissMyCvSkillSuggestion
+      summary: Dismiss a suggested skill; removes it from the list if it was accepted from this CV
+      x-permission: cv.self
+      parameters:
+        - name: skill
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z][a-z0-9_.-]{0,59}$' }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Decision recorded
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CvSkillDecision' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/internal/ai-jobs/{jobId}/result:
+    post:
+      operationId: aiJobResult
+      summary: Result of an AI job, from the AI service only (T-05-01)
+      description: >-
+        Service-to-service. No user token: the request must carry a valid X-Makanna-Signature (HMAC-SHA256 over
+        method, path, timestamp and body hash; 300 s replay window). Accepted once for a dispatched job; the same
+        body again is acknowledged with repeated=true; a different body is refused (409). The result holds ids,
+        versions and structured output, never CV text or identifiers.
+      security:
+        - serviceSignature: []
+      x-permission: service
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AiJobResult' }
+      responses:
+        '200':
+          description: Result recorded (or the same result acknowledged again)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [jobId, status, repeated]
+                properties:
+                  jobId: { type: string, format: uuid }
+                  status: { type: string, enum: [succeeded, failed] }
+                  repeated: { type: boolean }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/internal/ai-jobs/{jobId}/vacancy-input:
+    get:
+      operationId: aiJobVacancyInput
+      summary: A vacancy's title and description, to the AI service only (T-05-06)
+      description: >-
+        Service-to-service, signed like aiJobResult (empty body). Released only for the vacancy's current extraction
+        job while the vacancy is editable and its title and description are unchanged since the request; otherwise
+        409 EXTRACTION_NOT_ALLOWED and the AI service fails the job. The AI service masks the text before use.
+      security:
+        - serviceSignature: []
+      x-permission: service
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: The vacancy text and version
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [vacancyId, title, description, version]
+                properties:
+                  vacancyId: { type: string, format: uuid }
+                  title: { type: string, maxLength: 200 }
+                  description: { type: string, maxLength: 20000 }
+                  version: { type: integer }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/internal/ai-jobs/{jobId}/vacancy-suggestions:
+    put:
+      operationId: aiJobVacancySuggestions
+      summary: Skill and occupation suggestions from the AI service (T-05-06)
+      description: >-
+        Service-to-service, signed over the exact body. Accepted under the same checks as aiJobVacancyInput, validated
+        against the released text (spans, closed vocabulary) and cleaned against the published reference data; a
+        taxonomy mismatch stores no suggestions. Must arrive before the job result.
+      security:
+        - serviceSignature: []
+      x-permission: service
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VacancySuggestions' }
+      responses:
+        '200':
+          description: Stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [stored]
+                properties:
+                  stored: { type: boolean }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/internal/ai-jobs/{jobId}/profile-embedding-input:
+    get:
+      operationId: aiJobProfileEmbeddingInput
+      summary: Labels to embed for a seeker profile, to the AI service only (T-05-07)
+      description: >-
+        Service-to-service, signed like aiJobResult (empty body). Released only for the person's current embed_profile job while matching consent is granted and the skill list is confirmed. Otherwise 409 EMBEDDING_NOT_ALLOWED and the
+        AI service fails the job. Segments are reference-data labels (and, for a vacancy, its title, which the AI
+        service masks); `inputHash` identifies this input and must come back with the vector.
+      security:
+        - serviceSignature: []
+      x-permission: service
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: The input to embed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmbeddingInput' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/internal/ai-jobs/{jobId}/profile-embedding:
+    put:
+      operationId: aiJobProfileEmbedding
+      summary: The seeker profile's vector from the AI service (T-05-07)
+      description: >-
+        Service-to-service, signed over the exact body. Stored only under the same checks as the input and only when
+        `inputHash` matches the current input (409 otherwise); 1024 finite numbers of unit length, with the model,
+        revision and provider. Replaces the earlier vector of the same model and revision.
+      security:
+        - serviceSignature: []
+      x-permission: service
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmbeddingVector' }
+      responses:
+        '200':
+          description: Stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [stored]
+                properties:
+                  stored: { type: boolean }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/internal/ai-jobs/{jobId}/vacancy-embedding-input:
+    get:
+      operationId: aiJobVacancyEmbeddingInput
+      summary: Labels to embed for a vacancy, to the AI service only (T-05-07)
+      description: >-
+        Service-to-service, signed like aiJobResult (empty body). Released only for the vacancy's current embed_vacancy job while the vacancy is published and its classification and skills are confirmed. Otherwise 409 EMBEDDING_NOT_ALLOWED and the
+        AI service fails the job. Segments are reference-data labels (and, for a vacancy, its title, which the AI
+        service masks); `inputHash` identifies this input and must come back with the vector.
+      security:
+        - serviceSignature: []
+      x-permission: service
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: The input to embed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmbeddingInput' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/internal/ai-jobs/{jobId}/skill-embedding-input/{page}:
+    get:
+      operationId: aiJobSkillEmbeddingInput
+      summary: One page of reference skills to embed, to the AI service only (T-05-07)
+      description: >-
+        Service-to-service, signed like aiJobResult (empty body). Released only for the current embed_skills job
+        while its taxonomy version is the published one (409 EMBEDDING_NOT_ALLOWED otherwise). Pages hold up to
+        64 skills, ordered by code, with their Arabic and English labels; no personal data. `inputHash` identifies
+        the page and must come back with its vectors.
+      security:
+        - serviceSignature: []
+      x-permission: service
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: page
+          in: path
+          required: true
+          schema: { type: integer, minimum: 0 }
+      responses:
+        '200':
+          description: The page to embed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SkillEmbeddingPage' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/internal/ai-jobs/{jobId}/skill-embeddings/{page}:
+    put:
+      operationId: aiJobSkillEmbeddings
+      summary: Vectors of one page of reference skills from the AI service (T-05-07)
+      description: >-
+        Service-to-service, signed over the exact body. Stored only under the same checks as the input and when
+        `inputHash` matches the page (409 otherwise); exactly one unit vector of 1024 finite numbers per skill of
+        the page, with the model, revision and provider. Replaces earlier vectors of the same model and revision.
+      security:
+        - serviceSignature: []
+      x-permission: service
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: page
+          in: path
+          required: true
+          schema: { type: integer, minimum: 0 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SkillEmbeddingBatch' }
+      responses:
+        '200':
+          description: Stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [stored]
+                properties:
+                  stored: { type: integer }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/internal/ai-jobs/{jobId}/match-input:
+    get:
+      operationId: aiJobMatchInput
+      summary: A vacancy's match input, to the AI service only (T-05-08)
+      description: >-
+        Service-to-service, signed like aiJobResult (empty body). Released only for the run's current match_vacancy
+        job while the vacancy is published, confirmed, unchanged since the run was requested and its newest vector
+        was made from its current input (409 MATCHING_NOT_ALLOWED otherwise). Core evaluates and logs the
+        eligibility checks over the matching pool (seekers with matching consent and confirmed skills), recalls the
+        nearest profiles with HNSW and releases pseudonymous candidates with allow-listed features only.
+      security:
+        - serviceSignature: []
+      x-permission: service
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: The match input
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MatchInput' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/internal/ai-jobs/{jobId}/match-results:
+    put:
+      operationId: aiJobMatchResults
+      summary: Scored and ranked results from the AI service (T-05-08)
+      description: >-
+        Service-to-service, signed over the exact body. Exactly one result per released candidate, ranks 1..n in
+        score order, every component named, in [0, 1] or null, and the run's scoring configuration version.
+        Seekers whose matching consent was withdrawn since the release are marked and not scored. Results wait for
+        a reviewer; nothing is shared or rejected.
+      security:
+        - serviceSignature: []
+      x-permission: service
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MatchResults' }
+      responses:
+        '200':
+          description: Stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [stored, consentWithdrawn]
+                properties:
+                  stored: { type: integer }
+                  consentWithdrawn: { type: integer }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/internal/ai-jobs/{jobId}/vacancy-embedding:
+    put:
+      operationId: aiJobVacancyEmbedding
+      summary: The vacancy's vector from the AI service (T-05-07)
+      description: >-
+        Service-to-service, signed over the exact body. Stored only under the same checks as the input and only when
+        `inputHash` matches the current input (409 otherwise); 1024 finite numbers of unit length, with the model,
+        revision and provider. Replaces the earlier vector of the same model and revision.
+      security:
+        - serviceSignature: []
+      x-permission: service
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmbeddingVector' }
+      responses:
+        '200':
+          description: Stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [stored]
+                properties:
+                  stored: { type: boolean }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/internal/ai-jobs/{jobId}/cv-input:
+    get:
+      operationId: aiJobCvInput
+      summary: The CV file and the person's own identifiers for masking, to the AI service only (T-06-02)
+      description: >-
+        Service-to-service, signed like aiJobResult (empty body). Released only while the job is the document's
+        current processing job, the document still waits for processing and the person's cv_processing consent is
+        granted; otherwise 409 PROCESSING_NOT_ALLOWED and the AI service fails the job. The identifiers (name, email)
+        are used only to mask them in the extracted text; they are never sent to a model, stored or logged.
+      security:
+        - serviceSignature: []
+      x-permission: service
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: The file (base64) and the identifiers to mask
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CvProcessingInput' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/internal/ai-jobs/{jobId}/cv-artifacts:
+    put:
+      operationId: aiJobCvArtifacts
+      summary: Extracted text, offset map and masked text from the AI service (T-06-02)
+      description: >-
+        Service-to-service, signed over the exact body. Accepted under the same checks as aiJobCvInput and written to
+        object storage under derived/cv/<documentId>/ (removed by CV erasure). Must arrive before the job result: a
+        result saying the text was extracted is not accepted as parsed without these artifacts.
+      security:
+        - serviceSignature: []
+      x-permission: service
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CvArtifacts' }
+      responses:
+        '200':
+          description: Stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [stored]
+                properties:
+                  stored: { type: boolean }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/storage/dev-uploads/{token}:
+    put:
+      operationId: devStorageUpload
+      summary: Development storage only, the target of signed upload URLs (stands in for an S3 presigned PUT)
+      description: 404 unless the development storage adapter is active. The signed token carries key, type, size limit and expiry.
+      security: []
+      x-permission: public
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string, maxLength: 2000 }
+      requestBody:
+        required: true
+        content:
+          application/pdf:
+            schema: { type: string, format: binary }
+          application/vnd.openxmlformats-officedocument.wordprocessingml.document:
+            schema: { type: string, format: binary }
+      responses:
+        '204':
+          description: Stored in quarantine
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/admin/audit/verify:
+    post:
+      operationId: verifyAuditChain
+      summary: Verify the audit hash chain (the check is itself audited)
+      x-permission: audit.verify
+      responses:
+        '200':
+          description: Verification result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuditVerification' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/admin/integrations:
+    get:
+      operationId: listIntegrationPorts
+      summary: Adapter and connection status of each integration port (M14, X1)
+      description: No secrets or endpoints are returned. Future external systems are stubs (not_connected).
+      x-permission: integration.read
+      responses:
+        '200':
+          description: Port status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ports]
+                properties:
+                  ports:
+                    type: array
+                    items: { $ref: '#/components/schemas/PortHealth' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/admin/match-runs:
+    get:
+      operationId: listScoredMatchRuns
+      summary: The latest scored match run of each vacancy, waiting for review (M06, C4.1, BR-01)
+      description: Platform administrators only until review assignments exist (T-06-04). Counts and versions only; no candidate data. Recommendations wait for a reviewer; nothing is shared with an employer.
+      x-permission: match.results.read
+      responses:
+        '200':
+          description: Scored runs, newest first (at most 50)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [runs]
+                properties:
+                  runs:
+                    type: array
+                    items: { $ref: '#/components/schemas/MatchRunSummary' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/admin/match-runs/{id}:
+    get:
+      operationId: getMatchRunRankedList
+      summary: Ranked list of one scored match run with components, reasons and checks (C4.2, BR-02, BR-03, BR-07)
+      description: Candidates appear under the run's pseudonymous reference only; no name, contact or CV text. Every read is audited (match_run.viewed). The order is the deterministic composite score; nobody is rejected or excluded by it.
+      x-permission: match.results.read
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Ranked list
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MatchRunRankedList' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/reference/version:
+    get:
+      operationId: getReferenceVersion
+      summary: The published taxonomy version (M05; OD-06 open, development sample flagged)
+      x-permission: reference.read
+      responses:
+        '200':
+          description: Published version
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TaxonomyVersion' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/reference/job-families:
+    get:
+      operationId: listJobFamilies
+      summary: Search job families
+      description: Published taxonomy version only. q folds Arabic spellings (hamza, ta marbuta, alef maqsura, diacritics); prefix matches first.
+      x-permission: reference.read
+      parameters:
+        - $ref: '#/components/parameters/RefQuery'
+        - $ref: '#/components/parameters/RefLimit'
+      responses:
+        '200':
+          description: Matching entries
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferenceList' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/reference/occupations:
+    get:
+      operationId: listOccupations
+      summary: Search occupations (C3.2)
+      description: Published taxonomy version only. q folds Arabic spellings (hamza, ta marbuta, alef maqsura, diacritics); prefix matches first.
+      x-permission: reference.read
+      parameters:
+        - $ref: '#/components/parameters/RefQuery'
+        - $ref: '#/components/parameters/RefFamily'
+        - $ref: '#/components/parameters/RefLimit'
+      responses:
+        '200':
+          description: Matching entries
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferenceList' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/reference/occupations/{code}:
+    get:
+      operationId: getOccupation
+      summary: Occupation with its family and current localization guidance (C3.7)
+      description: Localization guidance is shown with its source and update date. It never filters candidates and never enters a score (BR-07).
+      x-permission: reference.read
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$' }
+      responses:
+        '200':
+          description: Occupation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OccupationDetail' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/reference/skills:
+    get:
+      operationId: listSkills
+      summary: Search skills (C3.3)
+      description: Published taxonomy version only. q folds Arabic spellings (hamza, ta marbuta, alef maqsura, diacritics); prefix matches first.
+      x-permission: reference.read
+      parameters:
+        - $ref: '#/components/parameters/RefQuery'
+        - $ref: '#/components/parameters/RefFamily'
+        - $ref: '#/components/parameters/RefLimit'
+      responses:
+        '200':
+          description: Matching entries
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferenceList' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/reference/economic-activities:
+    get:
+      operationId: listEconomicActivities
+      summary: Search economic activities (C2.1)
+      description: Published taxonomy version only. q folds Arabic spellings (hamza, ta marbuta, alef maqsura, diacritics); prefix matches first.
+      x-permission: reference.read
+      parameters:
+        - $ref: '#/components/parameters/RefQuery'
+        - $ref: '#/components/parameters/RefLimit'
+      responses:
+        '200':
+          description: Matching entries
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferenceList' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/invitations:
+    post:
+      operationId: createInvitation
+      summary: Invite a user to a role (C1.8; who may invite whom follows OD-15 and OD-21 configuration)
+      description: The invitation link is delivered to the contact and never returned. Only synthetic test contacts are accepted while OD-21 is open.
+      x-permission: invitation.create
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateInvitation' }
+      responses:
+        '201':
+          description: Invitation created and sent
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Invitation' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+    get:
+      operationId: listInvitations
+      summary: Invitations visible to the caller
+      x-permission: invitation.read
+      responses:
+        '200':
+          description: Invitations
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Invitation' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/invitations/{id}/revoke:
+    post:
+      operationId: revokeInvitation
+      summary: Revoke a pending invitation
+      x-permission: invitation.revoke
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Revoked
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Invitation' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/invitations/preview/{token}:
+    get:
+      operationId: previewInvitation
+      summary: What an invitation grants, before sign-in (SH-05)
+      security: []
+      x-permission: public
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Preview
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InvitationPreview' }
+        '404': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /api/v1/invitations/accept:
+    post:
+      operationId: acceptInvitation
+      summary: Accept an invitation and receive its role (single use)
+      x-permission: invitation.accept
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string }
+      responses:
+        '200':
+          description: Role granted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [role, establishmentId]
+                properties:
+                  role: { $ref: '#/components/schemas/Role' }
+                  establishmentId: { type: [string, 'null'], format: uuid }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '410': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        default: { $ref: '#/components/responses/Problem' }
 components:
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: 'Repeat-safe command key (8 to 128 characters). A repeat with the same body returns the first response with the Idempotent-Replayed header; a different body is refused with 422.'
+      schema: { type: string, minLength: 8, maxLength: 128 }
+    RefQuery:
+      name: q
+      in: query
+      required: false
+      description: Search text in Arabic or English (at most 100 characters)
+      schema: { type: string, maxLength: 100 }
+    RefFamily:
+      name: family
+      in: query
+      required: false
+      description: Job family code
+      schema: { type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$' }
+    RefLimit:
+      name: limit
+      in: query
+      required: false
+      schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Keycloak access token (ADR-004)
+    serviceSignature:
+      type: apiKey
+      in: header
+      name: X-Makanna-Signature
+      description: 't=<unix seconds>,v1=<hex HMAC-SHA256 of METHOD\nPATH\nT\nSHA256(body)> with the shared service secret (T-05-01)'
+  responses:
+    Problem:
+      description: RFC 9457 problem details with a stable code
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    TooManyRequests:
+      description: Rate limit reached (code RATE_LIMITED); every API route has a limit, public token routes a tight one
+      headers:
+        Retry-After:
+          description: Seconds until the client may retry
+          schema: { type: integer }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
   schemas:
+    MatchRunSummary:
+      type: object
+      required:
+        [id, vacancyId, vacancyTitle, completedAt, scored, scoringConfigVersion, provisionalConfig]
+      properties:
+        id: { type: string, format: uuid }
+        vacancyId: { type: string, format: uuid }
+        vacancyTitle: { type: string }
+        completedAt: { type: string, format: date-time }
+        scored: { type: integer }
+        scoringConfigVersion: { type: string }
+        provisionalConfig: { type: boolean }
+    MatchRunRankedList:
+      type: object
+      required: [run, results]
+      properties:
+        run:
+          type: object
+          required:
+            [
+              id,
+              vacancyId,
+              vacancyTitle,
+              completedAt,
+              poolSize,
+              recalled,
+              scored,
+              versions,
+              provisionalConfig,
+              filterLog,
+            ]
+          properties:
+            id: { type: string, format: uuid }
+            vacancyId: { type: string, format: uuid }
+            vacancyTitle: { type: string }
+            completedAt: { type: string, format: date-time }
+            poolSize: { type: [integer, 'null'] }
+            recalled: { type: [integer, 'null'] }
+            scored: { type: [integer, 'null'] }
+            provisionalConfig: { type: boolean }
+            filterLog: { type: [object, 'null'], additionalProperties: true }
+            versions:
+              type: object
+              required: [scoringConfig, scorer, explanations, embeddingModel]
+              properties:
+                scoringConfig: { type: string }
+                scorer: { type: [string, 'null'] }
+                explanations: { type: [string, 'null'] }
+                embeddingModel: { type: [string, 'null'] }
+        results:
+          type: array
+          items:
+            type: object
+            required: [candidateRef, rank, composite, components, reasons, belowThreshold, filters]
+            properties:
+              candidateRef: { type: string }
+              rank: { type: integer }
+              composite: { type: number }
+              components: { type: object, additionalProperties: { type: [number, 'null'] } }
+              reasons:
+                type: array
+                items:
+                  type: object
+                  required: [code, text]
+                  properties:
+                    code: { type: string }
+                    text:
+                      type: object
+                      required: [ar, en]
+                      properties: { ar: { type: string }, en: { type: string } }
+              belowThreshold: { type: boolean }
+              filters: { type: object, additionalProperties: true }
+        notShown:
+          type: integer
+          description: Seekers who left the matching pool (consent withdrawn, skills no longer confirmed) before or after scoring; never listed
+    AiJobResult:
+      type: object
+      additionalProperties: false
+      required: [jobId, type, status, versions]
+      properties:
+        jobId: { type: string, format: uuid }
+        type:
+          {
+            type: string,
+            enum:
+              [
+                process_cv,
+                extract_vacancy,
+                embed_profile,
+                embed_vacancy,
+                embed_skills,
+                match_vacancy,
+              ],
+          }
+        status: { type: string, enum: [succeeded, failed] }
+        result:
+          {
+            type: object,
+            description: Structured output for the consuming module; required when succeeded,
+          }
+        errorCode:
+          { type: string, pattern: '^[A-Z][A-Z0-9_]{1,40}$', description: Required when failed }
+        versions:
+          type: object
+          description: Model, extractor, prompt and scoring versions that produced the result
+          additionalProperties: { type: string, maxLength: 120 }
+    CvProcessingInput:
+      type: object
+      additionalProperties: false
+      required: [documentId, contentType, content, fingerprints]
+      properties:
+        documentId: { type: string, format: uuid }
+        contentType:
+          {
+            type: string,
+            enum:
+              [
+                application/pdf,
+                application/vnd.openxmlformats-officedocument.wordprocessingml.document,
+              ],
+          }
+        content:
+          { type: string, contentEncoding: base64, description: The file as stored in quarantine }
+        fingerprints:
+          type: object
+          additionalProperties: false
+          required: [key, items]
+          description: >-
+            Keyed HMAC-SHA256 fingerprints of the person's own name and email, never the values
+            (doc 04 §8). The key is random and fresh for every release.
+          properties:
+            key: { type: string, contentEncoding: base64 }
+            items:
+              type: array
+              maxItems: 4
+              items:
+                type: object
+                additionalProperties: false
+                required: [type, words, digest]
+                properties:
+                  type: { type: string, enum: [PERSON, EMAIL] }
+                  words: { type: integer, minimum: 1, maximum: 8 }
+                  digest: { type: string, pattern: '^[0-9a-f]{64}$' }
+    CvArtifacts:
+      type: object
+      additionalProperties: false
+      required: [text, offsets, masked, maskingVersion, maskedEntities]
+      properties:
+        text: { type: string, maxLength: 200000, description: Normalized extracted text }
+        offsets:
+          type: array
+          description: One index into the extracted text per character of text (non-decreasing)
+          items: { type: integer, minimum: 0 }
+        masked:
+          {
+            type: string,
+            maxLength: 400000,
+            description: The text with identifiers replaced by typed placeholders,
+          }
+        maskingVersion: { type: string, pattern: '^[a-z0-9.-]{1,40}$' }
+        maskedEntities:
+          type: object
+          description: Count of masked identifiers per entity type, never the values
+          additionalProperties: { type: integer, minimum: 0 }
+        skills: { $ref: '#/components/schemas/CvSkillSuggestionsInput' }
+    SkillSuggestionFlag:
+      type: string
+      enum:
+        [
+          inferred,
+          ambiguous_term,
+          negated,
+          aspirational,
+          mixed_evidence,
+          training_or_education_only,
+          low_confidence,
+        ]
+    SkillSuggestionLimitation:
+      type: string
+      enum:
+        [
+          lexical_matching_only,
+          sample_taxonomy,
+          identifier_spans_excluded,
+          inferred_skills_need_review,
+          skills_truncated,
+          evidence_truncated,
+          ocr_not_available,
+        ]
+    SkillEvidence:
+      type: object
+      additionalProperties: false
+      required: [mode, kind, term, start, end, source, section, context, flags]
+      properties:
+        mode: { type: string, enum: [explicit, inferred] }
+        kind: { type: string, enum: [label, alias, acronym, indicator] }
+        term: { type: string, maxLength: 120, description: The lexicon term that matched }
+        start: { type: integer, minimum: 0, description: Span start in the normalized CV text }
+        end: { type: integer, minimum: 1 }
+        originalStart: { type: integer, minimum: 0, description: Span start in the extracted text }
+        originalEnd: { type: integer, minimum: 1 }
+        source: { type: string, pattern: '^(?:page:\d{1,4}|body|header|footer)$' }
+        section: { type: string, enum: [skills, experience, education, training, other] }
+        context:
+          {
+            type: string,
+            maxLength: 400,
+            description: The masked text around the span (identifiers appear as placeholders),
+          }
+        flags: { type: array, items: { $ref: '#/components/schemas/SkillSuggestionFlag' } }
+    CvSkillSuggestionsInput:
+      type: object
+      additionalProperties: false
+      required: [extractor, lexicon, taxonomyVersion, thresholds, limitations, skills]
+      properties:
+        extractor: { type: string, maxLength: 60 }
+        lexicon: { type: string, maxLength: 60 }
+        taxonomyVersion: { type: string, maxLength: 60 }
+        thresholds:
+          type: object
+          required: [reviewBelow, suggestMin]
+          properties:
+            reviewBelow: { type: number, minimum: 0, maximum: 1 }
+            suggestMin: { type: number, minimum: 0, maximum: 1 }
+        limitations:
+          { type: array, items: { $ref: '#/components/schemas/SkillSuggestionLimitation' } }
+        skills:
+          type: array
+          maxItems: 60
+          items:
+            type: object
+            additionalProperties: false
+            required: [skill, mode, confidence, status, flags, evidence]
+            properties:
+              skill: { type: string, pattern: '^[a-z][a-z0-9_.-]{0,59}$' }
+              mode: { type: string, enum: [explicit, inferred] }
+              confidence: { type: number, minimum: 0, maximum: 1 }
+              status: { type: string, enum: [suggested, needs_review] }
+              flags: { type: array, items: { $ref: '#/components/schemas/SkillSuggestionFlag' } }
+              evidence:
+                type: array
+                minItems: 1
+                maxItems: 20
+                items: { $ref: '#/components/schemas/SkillEvidence' }
+    CvSkillSuggestions:
+      type: object
+      required: [documentId, extractor, lexicon, taxonomyVersion, thresholds, limitations, items]
+      properties:
+        documentId: { type: [string, 'null'], format: uuid }
+        extractor: { type: [string, 'null'] }
+        lexicon: { type: [string, 'null'] }
+        taxonomyVersion: { type: [string, 'null'] }
+        thresholds:
+          oneOf:
+            - type: 'null'
+            - type: object
+              properties:
+                reviewBelow: { type: number }
+                suggestMin: { type: number }
+        limitations:
+          { type: array, items: { $ref: '#/components/schemas/SkillSuggestionLimitation' } }
+        items:
+          type: array
+          items:
+            type: object
+            required: [skill, nameAr, nameEn, mode, confidence, status, flags, decision, evidence]
+            properties:
+              skill: { type: string }
+              nameAr: { type: [string, 'null'] }
+              nameEn: { type: [string, 'null'] }
+              mode: { type: string, enum: [explicit, inferred] }
+              confidence: { type: number, minimum: 0, maximum: 1 }
+              status: { type: string, enum: [suggested, needs_review] }
+              flags: { type: array, items: { $ref: '#/components/schemas/SkillSuggestionFlag' } }
+              decision: { type: string, enum: [pending, accepted, dismissed] }
+              evidence: { type: array, items: { $ref: '#/components/schemas/SkillEvidence' } }
+    CvSkillDecision:
+      type: object
+      required: [skill, decision, repeated]
+      properties:
+        skill: { type: string }
+        decision: { type: string, enum: [accepted, dismissed] }
+        repeated: { type: boolean }
+    CvDocument:
+      type: object
+      required: [id, contentType, format, bytes, status, statusReason, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        contentType: { type: string }
+        format: { type: string, enum: [pdf, docx] }
+        bytes: { type: integer }
+        status:
+          {
+            type: string,
+            enum:
+              [
+                awaiting_upload,
+                scan_pending,
+                rejected,
+                clean,
+                infected,
+                parsing,
+                parsed,
+                unreadable,
+                replaced,
+                deleted,
+              ],
+          }
+        statusReason:
+          {
+            type: [string, 'null'],
+            description: 'too_large, type_mismatch, upload_expired, or a scan or parsing reason',
+          }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    ProfilePatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        fullName: { type: [string, 'null'], maxLength: 200 }
+        email: { type: [string, 'null'], format: email, maxLength: 254 }
+        city: { type: [string, 'null'], maxLength: 100 }
+        preferredCities: { type: array, maxItems: 10, items: { type: string, maxLength: 100 } }
+        preferredContractTypes: { type: array, items: { type: string } }
+        languages:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            required: [code, level]
+            properties:
+              code: { type: string, pattern: '^[a-z]{2,3}$' }
+              level: { type: string }
+    ExperienceInput:
+      type: object
+      required: [title, start]
+      properties:
+        title: { type: string, maxLength: 200 }
+        employerName: { type: [string, 'null'], maxLength: 200 }
+        start: { type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])$', description: YYYY-MM }
+        end: { type: [string, 'null'], pattern: '^\d{4}-(0[1-9]|1[0-2])$' }
+        current: { type: boolean }
+        description: { type: [string, 'null'], maxLength: 4000 }
+    QualificationInput:
+      type: object
+      required: [level]
+      properties:
+        level: { type: string, description: One of the configured qualification levels }
+        field: { type: [string, 'null'], maxLength: 200 }
+        institution: { type: [string, 'null'], maxLength: 200 }
+        year: { type: [integer, 'null'], minimum: 1950, maximum: 2100 }
+    SkillCodesInput:
+      type: object
+      required: [skills]
+      properties:
+        skills: { type: array, maxItems: 60, items: { type: string } }
+    CandidateProfile:
+      type: object
+      required:
+        [
+          fullName,
+          email,
+          city,
+          preferredCities,
+          preferredContractTypes,
+          languages,
+          experiences,
+          qualifications,
+          skills,
+          skillsConfirmedAt,
+          readiness,
+        ]
+      properties:
+        fullName: { type: [string, 'null'] }
+        email: { type: [string, 'null'] }
+        city: { type: [string, 'null'] }
+        preferredCities: { type: array, items: { type: string } }
+        preferredContractTypes: { type: array, items: { type: string } }
+        languages: { type: array, items: { type: object } }
+        experiences: { type: array, items: { type: object } }
+        qualifications: { type: array, items: { type: object } }
+        skills:
+          type: array
+          items:
+            type: object
+            required: [code, source, evidence, confidence, taxonomyVersion]
+            properties:
+              code: { type: string }
+              nameAr: { type: [string, 'null'] }
+              nameEn: { type: [string, 'null'] }
+              source: { type: string, enum: [extracted, self_added, edited] }
+              evidence: { type: [string, 'null'], description: CV span for extracted skills }
+              confidence: { type: [number, 'null'] }
+              taxonomyVersion: { type: string }
+        skillsConfirmedAt: { type: [string, 'null'], format: date-time }
+        readiness:
+          type: object
+          required: [matchEligible, gaps]
+          properties:
+            matchEligible: { type: boolean }
+            gaps:
+              type: array
+              items:
+                {
+                  type: string,
+                  enum:
+                    [
+                      no_confirmed_skills,
+                      matching_consent_missing,
+                      experience_or_qualification_missing,
+                    ],
+                }
+        updatedAt: { type: string, format: date-time }
+    BilingualText:
+      {
+        type: object,
+        required: [ar, en],
+        properties: { ar: { type: string }, en: { type: string } },
+      }
+    MyConsents:
+      type: object
+      required: [purposes, firstRunComplete]
+      properties:
+        firstRunComplete: { type: boolean }
+        purposes:
+          type: array
+          items:
+            type: object
+            required:
+              [
+                purpose,
+                current,
+                state,
+                stateVersion,
+                stateAt,
+                withdrawalEffectiveBy,
+                newerTextAvailable,
+              ]
+            properties:
+              purpose: { type: string }
+              state: { type: string, enum: [none, granted, declined, withdrawn] }
+              stateVersion: { type: [integer, 'null'] }
+              stateAt: { type: [string, 'null'], format: date-time }
+              withdrawalEffectiveBy: { type: [string, 'null'], format: date-time }
+              newerTextAvailable: { type: boolean }
+              current:
+                type: object
+                required: [version, provisional, publishedAt, title, allows, without, body]
+                properties:
+                  version: { type: integer }
+                  provisional:
+                    { type: boolean, description: True until the DPIA approves the wording }
+                  publishedAt: { type: string, format: date-time }
+                  title: { $ref: '#/components/schemas/BilingualText' }
+                  allows: { $ref: '#/components/schemas/BilingualText' }
+                  without: { $ref: '#/components/schemas/BilingualText' }
+                  body: { $ref: '#/components/schemas/BilingualText' }
+    ConsentPurposeTextInput:
+      type: object
+      required:
+        [
+          titleAr,
+          titleEn,
+          allowsAr,
+          allowsEn,
+          withoutAr,
+          withoutEn,
+          bodyAr,
+          bodyEn,
+          provisional,
+          reason,
+        ]
+      properties:
+        titleAr: { type: string, maxLength: 200 }
+        titleEn: { type: string, maxLength: 200 }
+        allowsAr: { type: string, maxLength: 1000 }
+        allowsEn: { type: string, maxLength: 1000 }
+        withoutAr: { type: string, maxLength: 1000 }
+        withoutEn: { type: string, maxLength: 1000 }
+        bodyAr: { type: string, maxLength: 10000 }
+        bodyEn: { type: string, maxLength: 10000 }
+        provisional: { type: boolean }
+        reason: { type: string, minLength: 3, maxLength: 500 }
+    VacancyStatus:
+      type: string
+      enum: [draft, published, paused, closed]
+    VacancyPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        title: { type: string, maxLength: 200 }
+        description: { type: string, maxLength: 20000 }
+        city: { type: [string, 'null'], maxLength: 100 }
+        contractType: { type: [string, 'null'], description: One of the configured contract types }
+        experienceMin: { type: [integer, 'null'], minimum: 0, maximum: 50 }
+        experienceMax: { type: [integer, 'null'], minimum: 0, maximum: 50 }
+        qualificationLevel: { type: [string, 'null'] }
+        qualificationField: { type: [string, 'null'], maxLength: 200 }
+        languages:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            required: [code, level]
+            properties:
+              code: { type: string, pattern: '^[a-z]{2,3}$' }
+              level: { type: string }
+    VacancyClassificationInput:
+      type: object
+      required: [occupationCode]
+      properties:
+        occupationCode: { type: string }
+    VacancySkill:
+      type: object
+      required: [code, importance, source]
+      properties:
+        code: { type: string }
+        importance: { type: string, enum: [required, preferred] }
+        source: { type: string, enum: [extracted, added] }
+        evidence:
+          {
+            type: [string, 'null'],
+            maxLength: 500,
+            description: Span from the description for extracted skills,
+          }
+        nameAr: { type: [string, 'null'] }
+        nameEn: { type: [string, 'null'] }
+    VacancyEvidence:
+      type: object
+      required: [mode, kind, term, part, start, end, section, cue, context, flags]
+      properties:
+        mode: { type: string, enum: [explicit, inferred] }
+        kind: { type: string, enum: [label, alias, acronym, indicator] }
+        term: { type: string, maxLength: 120, description: Lexicon term (not vacancy text) }
+        part: { type: string, enum: [title, description] }
+        start: { type: integer, minimum: 0, description: Span in the part as the employer wrote it }
+        end: { type: integer, minimum: 1 }
+        section: { type: string, enum: [required, preferred, responsibilities, skills, other] }
+        cue: { type: [string, 'null'], enum: [required, preferred, not_required, null] }
+        context: { type: string, maxLength: 400, description: Masked text around the span }
+        flags:
+          type: array
+          items: { type: string, enum: [ambiguous_term, negated] }
+    VacancySkillSuggestion:
+      type: object
+      required: [skill, mode, confidence, status, importance, importanceBasis, flags, evidence]
+      properties:
+        skill: { type: string }
+        mode: { type: string, enum: [explicit, inferred] }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        status: { type: string, enum: [suggested, needs_review] }
+        importance:
+          type: [string, 'null']
+          enum: [required, preferred, null]
+          description: From a cue or a section heading; never guessed (null with importance_unstated)
+        importanceBasis: { type: string, enum: [cue, section, none] }
+        flags:
+          type: array
+          items:
+            type: string
+            enum:
+              [
+                inferred,
+                ambiguous_term,
+                negated,
+                mixed_evidence,
+                low_confidence,
+                importance_unstated,
+                importance_conflict,
+              ]
+        evidence:
+          type: array
+          minItems: 1
+          maxItems: 5
+          items: { $ref: '#/components/schemas/VacancyEvidence' }
+    OccupationSuggestion:
+      type: object
+      required: [occupation, family, score, category, reasons]
+      properties:
+        occupation: { type: string }
+        family: { type: string }
+        score: { type: number, minimum: 0, maximum: 1 }
+        category: { type: string, enum: [high, medium, low] }
+        reasons:
+          type: array
+          minItems: 1
+          maxItems: 4
+          items:
+            type: object
+            required: [code]
+            properties:
+              code:
+                type: string
+                enum:
+                  [
+                    title_names_occupation,
+                    description_names_occupation,
+                    core_skills_found,
+                    core_skills_missing,
+                  ]
+              term: { type: string }
+              kind: { type: string, enum: [label, alias] }
+              skills: { type: array, items: { type: string } }
+              total: { type: integer }
+    EmbeddingInput:
+      type: object
+      required: [subjectType, subjectId, inputHash, segments]
+      properties:
+        subjectType: { type: string, enum: [candidate, vacancy] }
+        subjectId: { type: string, format: uuid }
+        inputHash: { type: string, pattern: '^[0-9a-f]{64}$' }
+        segments:
+          type: array
+          maxItems: 120
+          items:
+            type: object
+            required: [kind, ar, en]
+            properties:
+              kind: { type: string, enum: [skill, occupation, title] }
+              ar: { type: string, maxLength: 200 }
+              en: { type: string, maxLength: 200 }
+    EmbeddingVector:
+      type: object
+      required:
+        [inputHash, model, modelVersion, provider, inputFormat, maskingVersion, dimensions, vector]
+      properties:
+        inputHash: { type: string, pattern: '^[0-9a-f]{64}$' }
+        model: { type: string, maxLength: 200 }
+        modelVersion: { type: string, maxLength: 200 }
+        provider: { type: string, maxLength: 200 }
+        inputFormat: { type: string, maxLength: 200 }
+        maskingVersion: { type: string, maxLength: 200 }
+        dimensions: { type: integer, enum: [1024] }
+        vector:
+          type: array
+          minItems: 1024
+          maxItems: 1024
+          items: { type: number }
+    MatchInput:
+      type: object
+      required: [inputFormat, vacancyId, config, vacancy, skillSimilarity, embedding, candidates]
+      properties:
+        inputFormat: { type: string, enum: [match-input-v1] }
+        vacancyId: { type: string, format: uuid }
+        config:
+          type: object
+          required: [version, weights, relatedSkillThreshold, relatedSkillCredit, belowThreshold]
+          properties:
+            version: { type: string }
+            weights: { type: object, additionalProperties: { type: number } }
+            relatedSkillThreshold: { type: number }
+            relatedSkillCredit: { type: number }
+            belowThreshold: { type: number }
+        vacancy:
+          type: object
+          additionalProperties: false
+          required:
+            [required, preferred, experienceMin, experienceMax, qualificationRank, languages]
+          properties:
+            required: { type: array, items: { type: string } }
+            preferred: { type: array, items: { type: string } }
+            experienceMin: { type: [integer, 'null'] }
+            experienceMax: { type: [integer, 'null'] }
+            qualificationRank: { type: [integer, 'null'] }
+            languages: { $ref: '#/components/schemas/RankedLanguages' }
+        skillSimilarity:
+          type: object
+          additionalProperties: { type: object, additionalProperties: { type: number } }
+        labels:
+          description: >-
+            Arabic and English names of the skills and languages a reason may cite (reference data
+            only, T-05-09).
+          type: object
+          additionalProperties: false
+          properties:
+            skills:
+              type: object
+              additionalProperties:
+                type: object
+                required: [ar]
+                additionalProperties: false
+                properties:
+                  ar: { type: string, maxLength: 200 }
+                  en: { type: string, maxLength: 200 }
+            languages:
+              type: object
+              additionalProperties:
+                type: object
+                required: [ar, en]
+                additionalProperties: false
+                properties:
+                  ar: { type: string, maxLength: 200 }
+                  en: { type: string, maxLength: 200 }
+        embedding:
+          type: object
+          required: [model, modelVersion]
+          properties:
+            model: { type: string }
+            modelVersion: { type: string }
+        candidates:
+          type: array
+          maxItems: 1000
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              [ref, skills, similarity, experienceYears, qualificationRank, languages, filters]
+            properties:
+              ref: { type: string }
+              skills: { type: array, items: { type: string } }
+              similarity: { type: number }
+              experienceYears: { type: number }
+              qualificationRank: { type: [integer, 'null'] }
+              languages: { $ref: '#/components/schemas/RankedLanguages' }
+              filters: { type: object, additionalProperties: { type: boolean } }
+    RankedLanguages:
+      type: array
+      items:
+        type: object
+        required: [code, rank]
+        properties:
+          code: { type: string }
+          rank: { type: integer, minimum: 0 }
+    MatchResults:
+      type: object
+      required: [scorer, configVersion, inputHash, explanations, results]
+      properties:
+        scorer: { type: string }
+        configVersion: { type: string }
+        explanations: { type: string, pattern: '^reasons-v[0-9]{1,4}$' }
+        inputHash: { type: string, pattern: '^[0-9a-f]{64}$' }
+        results:
+          type: array
+          items:
+            type: object
+            required: [ref, rank, composite, components, evidence, filters, belowThreshold, reasons]
+            properties:
+              ref: { type: string }
+              rank: { type: integer, minimum: 1 }
+              composite: { type: number, minimum: 0, maximum: 1 }
+              components: { type: object, additionalProperties: { type: [number, 'null'] } }
+              evidence: { type: object }
+              filters: { type: object }
+              belowThreshold: { type: boolean }
+              reasons:
+                type: array
+                minItems: 3
+                maxItems: 16
+                items: { $ref: '#/components/schemas/MatchReason' }
+    MatchReason:
+      description: >-
+        A reason code with parameters (skill and language codes, numbers) and its text from the
+        bilingual templates; `phrasing` is `model` only when an optional phrasing passed the
+        grounding check (AI-05, AI-08, ADR-012).
+      type: object
+      required: [code, params, text, phrasing]
+      properties:
+        code:
+          type: string
+          enum:
+            - REQUIRED_MATCHED
+            - REQUIRED_GAPS
+            - REQUIRED_NO_GAPS
+            - REQUIRED_RELATED
+            - PREFERRED_MATCHED
+            - EXPERIENCE_MET
+            - EXPERIENCE_BELOW
+            - QUALIFICATION_MET
+            - QUALIFICATION_BELOW
+            - LANGUAGES_MET
+            - LANGUAGES_BELOW
+            - LOCATION_MET
+            - LOCATION_FLAG
+            - SIMILARITY
+        params: { type: object }
+        text:
+          type: object
+          required: [ar, en]
+          additionalProperties: false
+          properties:
+            ar: { type: string, maxLength: 400 }
+            en: { type: string, maxLength: 400 }
+        phrasing: { type: string, enum: [template, model] }
+    SkillEmbeddingPage:
+      type: object
+      required: [taxonomyVersion, page, pages, inputHash, items]
+      properties:
+        taxonomyVersion: { type: string }
+        page: { type: integer, minimum: 0 }
+        pages: { type: integer, minimum: 1 }
+        inputHash: { type: string, pattern: '^[0-9a-f]{64}$' }
+        items:
+          type: array
+          maxItems: 64
+          items:
+            type: object
+            required: [code, ar, en]
+            properties:
+              code: { type: string }
+              ar: { type: string }
+              en: { type: string }
+    SkillEmbeddingBatch:
+      type: object
+      required:
+        [inputHash, model, modelVersion, provider, inputFormat, maskingVersion, dimensions, items]
+      properties:
+        inputHash: { type: string, pattern: '^[0-9a-f]{64}$' }
+        model: { type: string, maxLength: 200 }
+        modelVersion: { type: string, maxLength: 200 }
+        provider: { type: string, maxLength: 200 }
+        inputFormat: { type: string, maxLength: 200 }
+        maskingVersion: { type: string, maxLength: 200 }
+        dimensions: { type: integer, enum: [1024] }
+        items:
+          type: array
+          maxItems: 64
+          items:
+            type: object
+            required: [code, vector]
+            properties:
+              code: { type: string }
+              vector:
+                type: array
+                minItems: 1024
+                maxItems: 1024
+                items: { type: number }
+    VacancySuggestions:
+      type: object
+      required:
+        [
+          vacancyVersion,
+          maskingVersion,
+          maskedEntities,
+          extractor,
+          lexicon,
+          taxonomyVersion,
+          thresholds,
+          limitations,
+          skills,
+          occupations,
+        ]
+      properties:
+        vacancyVersion: { type: integer }
+        maskingVersion: { type: string }
+        maskedEntities: { type: object, additionalProperties: { type: integer } }
+        extractor: { type: string }
+        lexicon: { type: string }
+        taxonomyVersion: { type: string }
+        thresholds: { type: object, additionalProperties: { type: number } }
+        limitations:
+          type: array
+          items:
+            type: string
+            enum:
+              [
+                lexical_matching_only,
+                sample_taxonomy,
+                identifier_spans_excluded,
+                inferred_skills_need_review,
+                skills_truncated,
+                evidence_truncated,
+                no_occupation_signal,
+              ]
+        skills:
+          type: array
+          maxItems: 60
+          items: { $ref: '#/components/schemas/VacancySkillSuggestion' }
+        occupations:
+          type: array
+          maxItems: 3
+          items: { $ref: '#/components/schemas/OccupationSuggestion' }
+    VacancyExtraction:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [none, requested, completed, failed] }
+        requestedAt: { type: string, format: date-time }
+        completedAt: { type: [string, 'null'], format: date-time }
+        errorCode: { type: [string, 'null'] }
+        outdated: { type: boolean }
+        suggestions:
+          oneOf:
+            - $ref: '#/components/schemas/VacancySuggestions'
+            - type: 'null'
+    VacancySkillsInput:
+      type: object
+      required: [skills]
+      properties:
+        skills:
+          type: array
+          maxItems: 40
+          items: { $ref: '#/components/schemas/VacancySkill' }
+    VacancySettings:
+      type: object
+      required:
+        [contractTypes, qualificationLevels, languageLevels, descriptionMinLength, levelBands]
+      properties:
+        contractTypes: { type: array, items: { type: string } }
+        qualificationLevels: { type: array, items: { type: string } }
+        languageLevels: { type: array, items: { type: string } }
+        descriptionMinLength: { type: integer }
+        levelBands:
+          type: array
+          items:
+            type: object
+            required: [code, minYears]
+            properties:
+              code: { type: string }
+              minYears: { type: integer }
+    VacancySummary:
+      type: object
+      required: [id, title, status, occupation, confirmed, readyForMatching, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        status: { $ref: '#/components/schemas/VacancyStatus' }
+        occupation:
+          oneOf:
+            - $ref: '#/components/schemas/ReferenceItem'
+            - type: 'null'
+        confirmed: { type: boolean }
+        readyForMatching: { type: boolean }
+        updatedAt: { type: string, format: date-time }
+    VacancyFile:
+      type: object
+      required:
+        [id, status, title, description, classification, skills, readiness, history, version]
+      properties:
+        id: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/VacancyStatus' }
+        title: { type: string }
+        description: { type: string }
+        city: { type: [string, 'null'] }
+        contractType: { type: [string, 'null'] }
+        experienceMin: { type: [integer, 'null'] }
+        experienceMax: { type: [integer, 'null'] }
+        qualificationLevel: { type: [string, 'null'] }
+        qualificationField: { type: [string, 'null'] }
+        languages:
+          type: array
+          items:
+            type: object
+            properties:
+              code: { type: string }
+              level: { type: string }
+        closeReason: { type: [string, 'null'] }
+        confirmedAt: { type: [string, 'null'], format: date-time }
+        publishedAt: { type: [string, 'null'], format: date-time }
+        closedAt: { type: [string, 'null'], format: date-time }
+        version: { type: integer }
+        updatedAt: { type: string, format: date-time }
+        classification:
+          type: object
+          required: [occupation, jobFamily, level, taxonomyVersion, localization]
+          properties:
+            occupation: { type: [object, 'null'] }
+            suggestedOccupation:
+              type: [object, 'null']
+              description: The system's suggestion (T-05-06), separate from the employer's choice (C3.6)
+            jobFamily: { type: [object, 'null'] }
+            level:
+              {
+                type: [string, 'null'],
+                description: Derived from minimum experience (configured bands),
+              }
+            taxonomyVersion: { type: [string, 'null'] }
+            localization:
+              oneOf:
+                - $ref: '#/components/schemas/LocalizationGuidance'
+                - type: 'null'
+        skills:
+          type: array
+          items: { $ref: '#/components/schemas/VacancySkill' }
+        readiness:
+          type: object
+          required: [readyForMatching, establishmentStatus, fieldsMissing, gaps]
+          properties:
+            readyForMatching: { type: boolean }
+            establishmentStatus: { type: [string, 'null'] }
+            fieldsMissing: { type: array, items: { type: string } }
+            gaps:
+              type: array
+              items:
+                type: string
+                enum:
+                  [
+                    establishment_not_active,
+                    fields_incomplete,
+                    occupation_missing,
+                    required_skill_missing,
+                    not_confirmed,
+                    not_published,
+                  ]
+        history:
+          type: array
+          items:
+            type: object
+            required: [fromStatus, toStatus, reason, actorRole, occurredAt]
+            properties:
+              fromStatus: { type: [string, 'null'] }
+              toStatus: { type: string }
+              reason: { type: [string, 'null'] }
+              actorRole: { type: string }
+              occurredAt: { type: string, format: date-time }
+    TaxonomyVersion:
+      type: object
+      required: [code, label, sample, publishedAt]
+      properties:
+        code: { type: string }
+        label: { type: string }
+        sample:
+          {
+            type: boolean,
+            description: True for a development sample; never an official classification,
+          }
+        publishedAt: { type: string, format: date-time }
+    ReferenceItem:
+      type: object
+      required: [code, nameAr, nameEn]
+      properties:
+        code: { type: string }
+        nameAr: { type: string }
+        nameEn: { type: [string, 'null'] }
+        familyCode: { type: [string, 'null'] }
+    ReferenceList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ReferenceItem' }
+    LocalizationGuidance:
+      type: object
+      required:
+        [ratioPercent, establishmentThreshold, effectiveDate, source, sourceUpdated, guidanceOnly]
+      properties:
+        ratioPercent: { type: [number, 'null'] }
+        establishmentThreshold: { type: [integer, 'null'] }
+        effectiveDate: { type: string, format: date }
+        source: { type: string }
+        sourceUpdated: { type: string, format: date }
+        guidanceOnly: { type: boolean, const: true }
+    OccupationDetail:
+      allOf:
+        - $ref: '#/components/schemas/ReferenceItem'
+        - type: object
+          required: [familyNameAr, familyNameEn, localization]
+          properties:
+            familyNameAr: { type: string }
+            familyNameEn: { type: [string, 'null'] }
+            localization:
+              oneOf:
+                - $ref: '#/components/schemas/LocalizationGuidance'
+                - type: 'null'
+    PortHealth:
+      type: object
+      required: [port, adapter, status]
+      properties:
+        port: { type: string }
+        adapter: { type: string }
+        status: { type: string, enum: [up, down, development, not_connected] }
+    Me:
+      type: object
+      required: [userId, roles, establishmentId]
+      properties:
+        userId: { type: string, format: uuid }
+        roles:
+          type: array
+          items:
+            {
+              type: string,
+              enum: [seeker, employer_delegate, employer_hr, reviewer, platform_admin],
+            }
+        establishmentId: { type: [string, 'null'], format: uuid }
+    Role:
+      type: string
+      enum: [seeker, employer_delegate, employer_hr, reviewer, platform_admin]
+    CreateInvitation:
+      type: object
+      required: [role, channel, contact]
+      properties:
+        role: { $ref: '#/components/schemas/Role' }
+        establishmentId: { type: [string, 'null'], format: uuid }
+        channel: { type: string, enum: [email, sms] }
+        contact:
+          {
+            type: string,
+            description: 'Email or Saudi mobile; synthetic test contacts only while OD-21 is open',
+          }
+    Invitation:
+      type: object
+      required:
+        [id, role, establishmentId, source, channel, contactHint, status, expiresAt, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        role: { $ref: '#/components/schemas/Role' }
+        establishmentId: { type: [string, 'null'], format: uuid }
+        source: { type: string, enum: [platform, establishment] }
+        channel: { type: string, enum: [email, sms] }
+        contactHint: { type: string }
+        status: { type: string, enum: [pending, accepted, revoked, expired] }
+        expiresAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+    InvitationPreview:
+      type: object
+      required: [role, establishmentName, state, expiresAt]
+      properties:
+        role: { $ref: '#/components/schemas/Role' }
+        establishmentName:
+          type: [object, 'null']
+          properties:
+            ar: { type: string }
+            en: { type: [string, 'null'] }
+        state: { type: string, enum: [pending, accepted, revoked, expired] }
+        expiresAt: { type: string, format: date-time }
+    AuditVerification:
+      type: object
+      required: [ok, checked, firstBadSeq, reason, headHash]
+      properties:
+        ok: { type: boolean }
+        checked: { type: integer }
+        firstBadSeq: { type: [integer, 'null'] }
+        reason: { type: [string, 'null'] }
+        headHash: { type: string }
+    EstablishmentStatus:
+      type: string
+      description: pending is pending_activation. Only active establishments publish (BR-06).
+      enum: [draft, pending, active, suspended, rejected]
+    StatusReason:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          {
+            type: string,
+            minLength: 3,
+            maxLength: 500,
+            description: Shown to the delegate; no personal data,
+          }
+    RegistrationPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        nameAr: { type: string, maxLength: 200 }
+        nameEn: { type: [string, 'null'], maxLength: 200 }
+        crNumber:
+          {
+            type: [string, 'null'],
+            pattern: '^[0-9]{10}$',
+            description: Format check only; never verified,
+          }
+        economicActivityCode:
+          { type: [string, 'null'], description: Code from the published reference data }
+        sizeBand: { type: [string, 'null'], description: One of the configured size-band codes }
+        city: { type: [string, 'null'], maxLength: 100 }
+        contactName: { type: [string, 'null'], maxLength: 200 }
+        contactEmail: { type: [string, 'null'], format: email, maxLength: 254 }
+    Establishment:
+      type: object
+      required:
+        [
+          id,
+          nameAr,
+          nameEn,
+          status,
+          crNumber,
+          economicActivityCode,
+          sizeBand,
+          city,
+          contactName,
+          contactEmail,
+          statusReason,
+          submittedAt,
+          activatedAt,
+          createdAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        nameAr: { type: string }
+        nameEn: { type: [string, 'null'] }
+        status: { $ref: '#/components/schemas/EstablishmentStatus' }
+        crNumber: { type: [string, 'null'] }
+        economicActivityCode: { type: [string, 'null'] }
+        sizeBand: { type: [string, 'null'] }
+        city: { type: [string, 'null'] }
+        contactName: { type: [string, 'null'] }
+        contactEmail: { type: [string, 'null'] }
+        statusReason:
+          { type: [string, 'null'], description: Reason for the latest rejection or suspension }
+        submittedAt: { type: [string, 'null'], format: date-time }
+        activatedAt: { type: [string, 'null'], format: date-time }
+        createdAt: { type: string, format: date-time }
+        duplicateCrCount:
+          { type: integer, description: Administrators only; other establishments with the same CR }
     Health:
       type: object
       required: [status]
@@ -38,4 +3213,17 @@ components:
         status: { type: integer }
         detail: { type: string }
         instance: { type: string }
-        code: { type: string }
+        code:
+          type: string
+          enum:
+            [
+              AUTH_REQUIRED,
+              FORBIDDEN,
+              NOT_FOUND,
+              VALIDATION_FAILED,
+              CONFLICT,
+              INVITATION_EXPIRED,
+              INVITATION_USED,
+              INVITATION_REVOKED,
+              INTERNAL,
+            ]

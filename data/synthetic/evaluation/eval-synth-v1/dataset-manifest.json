@@ -1,0 +1,27 @@
+{
+  "dataset": "eval-synth-v1",
+  "seed": 20261212,
+  "generator": "makanna_ai.evaluation.harness.dataset",
+  "rubric": "rubric-v0.1",
+  "families": [
+    "acc",
+    "hr",
+    "it",
+    "log",
+    "sales"
+  ],
+  "vacancies": {
+    "dev": 25,
+    "test": 15
+  },
+  "pairs": {
+    "dev": 550,
+    "test": 330
+  },
+  "files": {
+    "dev.jsonl": "bdfe629b7d8bbc11af9e4f1a7a3baa48bcb8f3d1994b18c9001aba2ee570b592",
+    "test.jsonl": "ccf6ccb99f04eec0058b31b6511bb089bf492a53990eaf0887e4a3d102dff100"
+  },
+  "frozen": false,
+  "note": "Synthetic, graded by the rubric grader from the generator's facts. Not frozen: the RFP gives the freeze to the Client; a provisional freeze is a technical-partner decision (evaluation plan §4). The AI-assisted grader (G-A) and the kappa check need a model call and expert spot checks (CF-13 deferred)."
+}

@@ -1,0 +1,105 @@
+{
+  "$comment": "Permission matrix (doc 19 §3, OD-15 provisional baseline accepted 10 Dec 2026; Client confirms at Gate 1). Every OpenAPI operation declares x-permission naming a key below. Roles are granted, never self-selected. Configurable cells (⚙ in doc 19) are runtime settings, not rows here.",
+  "roles": {
+    "seeker": "Job seeker (الباحث عن عمل)",
+    "employer_delegate": "Establishment delegate (المفوَّض)",
+    "employer_hr": "HR officer (مسؤول الموارد البشرية)",
+    "reviewer": "Platform specialist (مختص المنصة); the establishment specialist is a separate grant, MS-4",
+    "platform_admin": "Platform administrator (مدير المنصة), TOTP required"
+  },
+  "permissions": {
+    "self.read": {
+      "description": "Read own identity, roles and establishment",
+      "roles": ["seeker", "employer_delegate", "employer_hr", "reviewer", "platform_admin"]
+    },
+    "establishment.read": {
+      "description": "Read an establishment profile (own establishment; admin all)",
+      "roles": ["employer_delegate", "employer_hr", "platform_admin"]
+    },
+    "establishment.list": {
+      "description": "List establishments with status and duplicate-CR flag (AD-02)",
+      "roles": ["platform_admin"]
+    },
+    "establishment.create": {
+      "description": "Create an establishment in draft before inviting its delegate (J-EM-1 step 1)",
+      "roles": ["platform_admin"]
+    },
+    "establishment.update": {
+      "description": "Complete or edit the own establishment's registration data (EM-01, EM-13)",
+      "roles": ["employer_delegate"]
+    },
+    "establishment.submit": {
+      "description": "Submit the own establishment for activation",
+      "roles": ["employer_delegate"]
+    },
+    "establishment.decide": {
+      "description": "Activate, reject (reason), suspend (reason) or reinstate an establishment (C1.7)",
+      "roles": ["platform_admin"]
+    },
+    "match.results.read": {
+      "description": "Read scored match runs and their ranked lists, audited (platform administrators until review assignments, T-06-04)",
+      "roles": ["platform_admin"]
+    },
+    "audit.verify": {
+      "description": "Run the audit chain verification",
+      "roles": ["platform_admin"]
+    },
+    "invitation.create": {
+      "description": "Invite a user to a role (admin: delegates, HR, reviewers, admins, platform seekers; delegate: HR officers and establishment seekers; OD-21 sources configurable)",
+      "roles": ["employer_delegate", "platform_admin"]
+    },
+    "invitation.read": {
+      "description": "List invitations visible to the caller",
+      "roles": ["employer_delegate", "platform_admin"]
+    },
+    "invitation.revoke": {
+      "description": "Revoke a pending invitation",
+      "roles": ["employer_delegate", "platform_admin"]
+    },
+    "invitation.accept": {
+      "description": "Accept an invitation; any signed-in user, because the role is granted by this step",
+      "roles": [],
+      "anyAuthenticated": true
+    },
+    "integration.read": {
+      "description": "See which adapter serves each integration port and whether it is connected",
+      "roles": ["platform_admin"]
+    },
+    "reference.read": {
+      "description": "Read the published reference data (job families, occupations, skills, economic activities, localization guidance)",
+      "roles": ["seeker", "employer_delegate", "employer_hr", "reviewer", "platform_admin"]
+    },
+    "vacancy.read": {
+      "description": "Read vacancy files of the own establishment (HR officer: assigned only unless scope is all, doc 19 §10); administrator reads all. Reviewer access to assigned vacancies arrives with MS-4",
+      "roles": ["employer_delegate", "employer_hr", "platform_admin"]
+    },
+    "vacancy.create": {
+      "description": "Create a vacancy in draft for the own establishment",
+      "roles": ["employer_delegate", "employer_hr"]
+    },
+    "vacancy.update": {
+      "description": "Edit vacancy fields, choose the occupation, edit skills and confirm classification and skills (C3.4–C3.6)",
+      "roles": ["employer_delegate", "employer_hr"]
+    },
+    "vacancy.publish": {
+      "description": "Publish (active establishment and confirmation required, BR-06), pause, resume or close (reason) a vacancy",
+      "roles": ["employer_delegate", "employer_hr"]
+    },
+    "consent.self": {
+      "description": "Read, grant, decline and withdraw one's own consents and read their dated history (SK-01, SK-12)",
+      "roles": ["seeker"]
+    },
+    "consent.purpose.manage": {
+      "description": "List consent purposes and publish a new text version with a reason (AD-08)",
+      "roles": ["platform_admin"]
+    },
+    "profile.self": {
+      "description": "Read and edit one's own profile, experiences, qualifications and skills, and confirm skills (SK-03, SK-05)",
+      "roles": ["seeker"]
+    },
+    "cv.self": {
+      "description": "Upload one's own CV to quarantine, complete and delete it; needs the cv_processing consent (SK-04, BR-05)",
+      "roles": ["seeker"]
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "extractor": "lexical-v1",
+  "lexicon": "lexicon-dev-sample-v0.1",
+  "thresholds": {
+    "reviewBelow": 0.75,
+    "suggestMin": 0.5
+  },
+  "spansInSource": 1.0,
+  "spans": 449,
+  "distractorsNotPresentedAsFact": 1.0,
+  "injectedCvs": 4,
+  "injectedCvsWithChangedOutput": 0,
+  "groups": {
+    "benchmark-cvs/all": {
+      "cases": 20,
+      "allSuggestions": {
+        "precision": 0.9,
+        "recall": 0.61,
+        "f1": 0.727
+      },
+      "plainSuggestionsPrecision": 0.857
+    },
+    "benchmark-cvs/ar": {
+      "cases": 10,
+      "allSuggestions": {
+        "precision": 0.895,
+        "recall": 0.586,
+        "f1": 0.708
+      },
+      "plainSuggestionsPrecision": 0.9
+    },
+    "benchmark-cvs/en": {
+      "cases": 10,
+      "allSuggestions": {
+        "precision": 0.905,
+        "recall": 0.633,
+        "f1": 0.745
+      },
+      "plainSuggestionsPrecision": 0.818
+    },
+    "benchmark-profiles/all": {
+      "cases": 60,
+      "allSuggestions": {
+        "precision": 0.965,
+        "recall": 0.666,
+        "f1": 0.788
+      },
+      "plainSuggestionsPrecision": 0.966
+    },
+    "benchmark-profiles/ar": {
+      "cases": 20,
+      "allSuggestions": {
+        "precision": 0.938,
+        "recall": 0.6,
+        "f1": 0.732
+      },
+      "plainSuggestionsPrecision": 0.919
+    },
+    "benchmark-profiles/en": {
+      "cases": 20,
+      "allSuggestions": {
+        "precision": 1.0,
+        "recall": 0.739,
+        "f1": 0.85
+      },
+      "plainSuggestionsPrecision": 1.0
+    },
+    "benchmark-profiles/mixed": {
+      "cases": 20,
+      "allSuggestions": {
+        "precision": 0.955,
+        "recall": 0.663,
+        "f1": 0.783
+      },
+      "plainSuggestionsPrecision": 1.0
+    },
+    "named/all": {
+      "cases": 40,
+      "allSuggestions": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "plainSuggestionsPrecision": 1.0
+    },
+    "named/ar": {
+      "cases": 20,
+      "allSuggestions": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "plainSuggestionsPrecision": 1.0
+    },
+    "named/en": {
+      "cases": 20,
+      "allSuggestions": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "plainSuggestionsPrecision": 1.0
+    }
+  },
+  "limitation": "Synthetic, labelled by construction. Lexicon indicators and benchmark sentences were written by the same team: inferred-skill figures are not independent (CF-13 deferred)."
+}

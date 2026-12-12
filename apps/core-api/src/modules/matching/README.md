@@ -1,0 +1,6 @@
+# M06 matching
+
+Increment 3 (doc `docs/evidence/MS-3/increment-3-design.md`). Requirements: C4.1, C4.2, BR-03, BR-07; ADR-007, ADR-012.
+
+- **AI jobs (T-05-01).** `core.ai_jobs` records every job core sends to the AI service. Core creates the id and dispatches with it as the `Idempotency-Key` (`AiServiceClient`); the AI service calls back `POST /api/v1/internal/ai-jobs/{jobId}/result`. That route takes no user token (`x-permission: service`): the global guard accepts only a valid `X-Makanna-Signature` (HMAC-SHA256 over method, path, timestamp and body hash, 300 s replay window; `src/common/security/service-signature.ts`, same scheme in `apps/ai-service/makanna_ai/security/signature.py`). A result is accepted once, for a dispatched job; the same body again is acknowledged, a different one is refused (409). Each result is audited with its model versions and announced as `ai_job.completed`; the consuming module interprets it. Payloads and results carry ids, versions and structured output, never CV text or identifiers.
+- **Secret.** `AI_SERVICE_SECRET` (≥ 32 characters) on core and `MAKANNA_AI_SERVICE_SECRET` on the AI service, supplied at run time, never committed. Without it no callback is accepted; production refuses to start with a URL and no secret.

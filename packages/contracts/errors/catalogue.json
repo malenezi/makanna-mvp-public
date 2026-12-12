@@ -1,0 +1,81 @@
+{
+  "$comment": "Stable error codes for RFC 9457 problem details (T-01-06). Titles are for developers; the web app maps codes to Arabic and English messages.",
+  "codes": {
+    "AUTH_REQUIRED": {
+      "status": 401,
+      "meaning": "No valid access token"
+    },
+    "FORBIDDEN": {
+      "status": 403,
+      "meaning": "The role may not use this operation"
+    },
+    "NOT_FOUND": {
+      "status": 404,
+      "meaning": "No such record, or the caller may not know it exists"
+    },
+    "VALIDATION_FAILED": {
+      "status": 400,
+      "meaning": "The request is malformed"
+    },
+    "CONFLICT": {
+      "status": 409,
+      "meaning": "The request conflicts with the current state"
+    },
+    "INVITATION_EXPIRED": {
+      "status": 410,
+      "meaning": "The invitation has expired"
+    },
+    "INVITATION_USED": {
+      "status": 410,
+      "meaning": "The invitation was already accepted"
+    },
+    "INVITATION_REVOKED": {
+      "status": 410,
+      "meaning": "The invitation was revoked"
+    },
+    "IDEMPOTENCY_KEY_REUSED": {
+      "status": 422,
+      "meaning": "The Idempotency-Key was already used for a different request"
+    },
+    "IDEMPOTENCY_IN_PROGRESS": {
+      "status": 409,
+      "meaning": "A request with this Idempotency-Key is still running"
+    },
+    "INTERNAL": {
+      "status": 500,
+      "meaning": "Unexpected error; no details are returned"
+    },
+    "RATE_LIMITED": {
+      "status": 429,
+      "meaning": "Too many requests from this client; retry after the Retry-After seconds"
+    },
+    "INTEGRATION_NOT_CONNECTED": {
+      "status": 501,
+      "meaning": "The external system behind this port has no approved connection (stub adapter)"
+    },
+    "CONSENT_REQUIRED": {
+      "status": 403,
+      "meaning": "The caller has not granted the consent this processing needs (BR-05); the title names the purpose"
+    },
+    "PROCESSING_NOT_ALLOWED": {
+      "status": 409,
+      "meaning": "Service-to-service only: the document may not be processed now (consent missing, document replaced, deleted or under erasure, or the job is no longer current). The AI service stops and reports the job as failed (T-06-02)"
+    },
+    "SUGGESTION_OUTDATED": {
+      "status": 409,
+      "meaning": "The skill suggestion no longer applies: the published taxonomy changed since the CV was processed, or the skill left it. The seeker adds the skill by hand instead (T-05-05)"
+    },
+    "EXTRACTION_NOT_ALLOWED": {
+      "status": 409,
+      "meaning": "Service-to-service only: the vacancy may not be read or its suggestions stored now (the request was superseded, the vacancy is closed, or its title or description changed since the request). The AI service stops and reports the job as failed (T-05-06)"
+    },
+    "EMBEDDING_NOT_ALLOWED": {
+      "status": 409,
+      "meaning": "Service-to-service only: the profile or vacancy may not be embedded now (matching consent withdrawn, skills no longer confirmed, vacancy not published, or the input changed since the job was created). The AI service stops and reports the job as failed (T-05-07)"
+    },
+    "MATCHING_NOT_ALLOWED": {
+      "status": 409,
+      "meaning": "Service-to-service only: the match run may not be read or its results stored now (the run was superseded, the vacancy changed, closed or lost its current vector). The AI service stops and reports the job as failed (T-05-08)"
+    }
+  }
+}

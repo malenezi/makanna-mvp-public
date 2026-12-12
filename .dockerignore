@@ -1,0 +1,10 @@
+# Docker build context: keep it small and free of local state.
+**/node_modules
+**/dist
+**/.next
+**/storybook-static
+**/test-results
+**/target
+.git
+**/.venv
+**/var

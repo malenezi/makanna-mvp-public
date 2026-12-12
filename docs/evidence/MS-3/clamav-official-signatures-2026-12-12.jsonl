@@ -1,0 +1,17 @@
+{"label": "local official-signature verification (not a staging host)", "at": "2026-12-12T08:49:30.052877+00:00"}
+{"check": "official-signatures-loaded", "ok": true, "version": "ClamAV 1.5.5/28209/Sat Dec 12 06:27:29 2026"}
+{"check": "readiness-with-official-signatures", "ok": true, "status": 200, "body": {"status": "ok", "checks": {"scanner": {"status": "ok", "trust": "production", "engine": "ClamAV 1.5.5"}}}}
+{"check": "blocked:eicar-plain", "ok": true, "verdict": "stream: Eicar-Test-Signature FOUND"}
+{"check": "blocked:eicar-in-pdf", "ok": true, "verdict": "stream: Eicar-Signature FOUND"}
+{"check": "blocked:eicar-in-docx", "ok": true, "verdict": "stream: Eicar-Test-Signature FOUND"}
+{"info": "eicar-appended-after-pdf", "verdict": "stream: OK"}
+{"check": "clean:cv-ar.pdf", "ok": true, "verdict": "stream: OK"}
+{"check": "clean:cv-en.pdf", "ok": true, "verdict": "stream: OK"}
+{"check": "clean:cv-mixed.pdf", "ok": true, "verdict": "stream: OK"}
+{"check": "clean:cv-scanned.pdf", "ok": true, "verdict": "stream: OK"}
+{"check": "update-and-reload", "ok": true, "before": "ClamAV 1.5.5/28209/Sat Dec 12 06:27:29 2026", "after": "ClamAV 1.5.5/28209/Sat Dec 12 06:27:29 2026", "freshclam": 0, "note": "returncode 1 means signatures were already current"}
+{"check": "update-source-unreachable-keeps-current-signatures", "ok": true, "freshclam": 11, "verdict": "stream: Eicar-Test-Signature FOUND"}
+{"check": "engine-down-fails-closed", "ok": true, "status": 503, "body": {"status": "unavailable", "checks": {"scanner": {"status": "unavailable", "reason": "ConnectionRefusedError"}}}}
+{"check": "engine-recovers", "ok": true, "status": 200, "body": {"status": "ok", "checks": {"scanner": {"status": "ok", "trust": "production", "engine": "ClamAV 1.5.5"}}}}
+{"check": "stale-signatures-refused-when-older-than-limit", "ok": true, "output": "REFUSED SIGNATURES_STALE", "note": "inconclusive if the daily signatures are under one hour old; rerun later"}
+{"summary": {"passed": 14, "checks": 14}}

@@ -1,8 +1,9 @@
 /**
  * Navigation per experience (doc 09 §2). Labels are message keys under `shell.<experience>`;
- * routes are relative to the locale prefix. Admin runs on a separate host and is not listed here.
+ * routes are relative to the locale prefix. The admin entry holds only the read-only ranked lists (D-25);
+ * administration runs on its own host later (T-09-01).
  */
-export type Experience = 'seeker' | 'employer' | 'reviewer';
+export type Experience = 'seeker' | 'employer' | 'reviewer' | 'admin';
 
 export interface NavEntry {
   id: string;
@@ -27,6 +28,7 @@ export const NAVIGATION: Record<Experience, NavEntry[]> = {
     { id: 'queue', path: '/review', icon: '☰' },
     { id: 'history', path: '/review/history', icon: '⟲' },
   ],
+  admin: [{ id: 'rankedLists', path: '/admin', icon: '☰' }],
 };
 
 /** Seekers use a bottom tab bar on mobile (≤ 4 items); other experiences use a drawer. */
@@ -34,6 +36,7 @@ export const MOBILE_NAV: Record<Experience, 'tabs' | 'drawer'> = {
   seeker: 'tabs',
   employer: 'drawer',
   reviewer: 'drawer',
+  admin: 'drawer',
 };
 
 /** Splits `/ar/seeker/profile` into the locale and the path without it. */

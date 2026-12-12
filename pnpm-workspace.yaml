@@ -5,3 +5,8 @@ packages:
 onlyBuiltDependencies:
   - esbuild
   - '@swc/core'
+# Security (12 Dec 2026, pnpm audit): Next.js pins PostCSS 8.4.31, which has four advisories
+# (GHSA-qx2v-qp2m-jg93, GHSA-6g55-p6wh-862q, GHSA-r28c-9q8g-f849, GHSA-fxqj-rqcc-2cmp); 8.5.x is the
+# same major version with the fixes. Remove once Next.js ships a fixed PostCSS.
+overrides:
+  'next>postcss': ^8.5.23

@@ -1,0 +1,336 @@
+{
+  "harness": "makanna-harness-v1",
+  "dataset": "eval-synth-v1",
+  "rubric": "rubric-v0.1",
+  "split": "test",
+  "skillsMode": "extracted",
+  "vacancies": 15,
+  "pairs": 330,
+  "versions": {
+    "extractor": "lexical-v1",
+    "lexicon": "lexicon-dev-sample-v0.2",
+    "scorer": "composite-v1",
+    "explanations": "reasons-v1"
+  },
+  "embedding": {
+    "model": "BAAI/bge-m3",
+    "modelVersion": "5617a9f61b028005a4858fdac845db406aefb181"
+  },
+  "maskingBackend": "rules+CAMeL-Lab/bert-base-arabic-camelbert-msa-ner@54e2905e7c75+dslim/bert-base-NER@d1a3e8f13f8c",
+  "matching": {
+    "all": {
+      "precisionAt5": {
+        "mean": 0.9067,
+        "ci95": [
+          0.8267,
+          0.9733
+        ],
+        "n": 15
+      },
+      "ndcgAt10": {
+        "mean": 0.881,
+        "ci95": [
+          0.85,
+          0.9112
+        ],
+        "n": 15
+      }
+    },
+    "family:acc": {
+      "precisionAt5": {
+        "mean": 0.8667,
+        "ci95": [
+          0.8,
+          1.0
+        ],
+        "n": 3
+      },
+      "ndcgAt10": {
+        "mean": 0.8494,
+        "ci95": [
+          0.736,
+          0.9659
+        ],
+        "n": 3
+      }
+    },
+    "family:hr": {
+      "precisionAt5": {
+        "mean": 0.8667,
+        "ci95": [
+          0.6,
+          1.0
+        ],
+        "n": 3
+      },
+      "ndcgAt10": {
+        "mean": 0.8857,
+        "ci95": [
+          0.8403,
+          0.9628
+        ],
+        "n": 3
+      }
+    },
+    "family:it": {
+      "precisionAt5": {
+        "mean": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "n": 3
+      },
+      "ndcgAt10": {
+        "mean": 0.8992,
+        "ci95": [
+          0.8425,
+          0.9357
+        ],
+        "n": 3
+      }
+    },
+    "family:log": {
+      "precisionAt5": {
+        "mean": 0.8667,
+        "ci95": [
+          0.6,
+          1.0
+        ],
+        "n": 3
+      },
+      "ndcgAt10": {
+        "mean": 0.8967,
+        "ci95": [
+          0.8572,
+          0.9431
+        ],
+        "n": 3
+      }
+    },
+    "family:sales": {
+      "precisionAt5": {
+        "mean": 0.9333,
+        "ci95": [
+          0.8,
+          1.0
+        ],
+        "n": 3
+      },
+      "ndcgAt10": {
+        "mean": 0.8743,
+        "ci95": [
+          0.8175,
+          0.9048
+        ],
+        "n": 3
+      }
+    },
+    "language:ar": {
+      "precisionAt5": {
+        "mean": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "n": 5
+      },
+      "ndcgAt10": {
+        "mean": 0.8898,
+        "ci95": [
+          0.841,
+          0.9362
+        ],
+        "n": 5
+      }
+    },
+    "language:en": {
+      "precisionAt5": {
+        "mean": 0.84,
+        "ci95": [
+          0.72,
+          0.96
+        ],
+        "n": 5
+      },
+      "ndcgAt10": {
+        "mean": 0.8552,
+        "ci95": [
+          0.7902,
+          0.906
+        ],
+        "n": 5
+      }
+    },
+    "language:mixed": {
+      "precisionAt5": {
+        "mean": 0.88,
+        "ci95": [
+          0.76,
+          1.0
+        ],
+        "n": 5
+      },
+      "ndcgAt10": {
+        "mean": 0.8981,
+        "ci95": [
+          0.8623,
+          0.9338
+        ],
+        "n": 5
+      }
+    }
+  },
+  "extraction": {
+    "all": {
+      "precision": 0.9798,
+      "recall": 0.6788,
+      "f1": 0.802
+    },
+    "family:acc": {
+      "precision": 0.987,
+      "recall": 0.7828,
+      "f1": 0.8731
+    },
+    "family:hr": {
+      "precision": 0.9804,
+      "recall": 0.7018,
+      "f1": 0.818
+    },
+    "family:it": {
+      "precision": 0.9427,
+      "recall": 0.6464,
+      "f1": 0.7669
+    },
+    "family:log": {
+      "precision": 1.0,
+      "recall": 0.7049,
+      "f1": 0.8269
+    },
+    "family:sales": {
+      "precision": 0.9874,
+      "recall": 0.5548,
+      "f1": 0.7104
+    },
+    "language:ar": {
+      "precision": 0.9679,
+      "recall": 0.6292,
+      "f1": 0.7626
+    },
+    "language:en": {
+      "precision": 0.9827,
+      "recall": 0.7312,
+      "f1": 0.8385
+    },
+    "language:mixed": {
+      "precision": 0.9879,
+      "recall": 0.6778,
+      "f1": 0.8039
+    }
+  },
+  "grounding": {
+    "results": 330,
+    "reasons": 2097,
+    "minReasonsPerResult": 6,
+    "groundingRate": 1.0
+  },
+  "masking": {
+    "identifiers": 1320,
+    "leaked": 0,
+    "maskingRate": 1.0,
+    "byKind": {
+      "name": {
+        "identifiers": 660,
+        "leaked": 0
+      },
+      "phone": {
+        "identifiers": 330,
+        "leaked": 0
+      },
+      "email": {
+        "identifiers": 330,
+        "leaked": 0
+      }
+    },
+    "path": "rules + recognizer + the seeker's own fingerprints, as in production (D-17)",
+    "withoutFingerprints": {
+      "identifiers": 1320,
+      "leaked": 8,
+      "maskingRate": 0.9939
+    }
+  },
+  "fairness": {
+    "groups": "synthetic marker A/B (OD-07 groups not decided)",
+    "exposureByGroup": {
+      "A": 0.3614,
+      "B": 0.3822
+    },
+    "exposureGap": 0.0543,
+    "counterfactualPairs": 30,
+    "counterfactualScoreDiffers": 0,
+    "counterfactualMovedMoreThanOne": 9,
+    "counterfactualNote": "A pair with equal scores can sit more than one rank apart when other candidates share that exact score: ties break by the pseudonymous ref."
+  },
+  "operations": {
+    "scoreAndExplainMsPerVacancy": {
+      "p50": 21.85,
+      "p95": 29.53
+    },
+    "embeddingMsPerItem": {
+      "p50": 145.02,
+      "p95": 181.32
+    },
+    "modelCost": 0.0,
+    "costPerVacancyMatched": 0.0,
+    "costNote": "Gateway-metered model cost only; local inference has no provider charge and amortized hardware is not priced here (OD-05)."
+  },
+  "graderAgreement": {
+    "status": "not run",
+    "reason": "The AI-assisted grader needs a model call (not approved) and the expert spot check needs people (CF-13 deferred). Only the rubric grader graded this set."
+  },
+  "targets": {
+    "basis": "provisional targets of the evaluation plan; synthetic data, not frozen",
+    "precisionAt5": {
+      "value": 0.9067,
+      "target": 0.7,
+      "met": true
+    },
+    "ndcgAt10": {
+      "value": 0.881,
+      "target": 0.75,
+      "met": true
+    },
+    "extractionF1PerLanguage": {
+      "language:ar": {
+        "value": 0.7626,
+        "target": 0.75,
+        "met": true
+      },
+      "language:en": {
+        "value": 0.8385,
+        "target": 0.75,
+        "met": true
+      },
+      "language:mixed": {
+        "value": 0.8039,
+        "target": 0.75,
+        "met": true
+      }
+    },
+    "groundingRate": {
+      "value": 1.0,
+      "target": 1.0,
+      "met": true
+    },
+    "maskingRate": {
+      "value": 1.0,
+      "target": 1.0,
+      "met": true
+    },
+    "exposureGap": {
+      "value": 0.0543,
+      "target": 0.2,
+      "met": true
+    }
+  }
+}
